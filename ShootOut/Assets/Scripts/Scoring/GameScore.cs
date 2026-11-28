@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace ShootOut.Scoring
@@ -31,16 +31,38 @@ namespace ShootOut.Scoring
             this.totalRounds = totalRounds;
         }
 
-        public int GetTotalMatches() => totalMatches;
-        public int GetMatchCount() => matchList.Count;
-        public MatchScore GetMatchScore(int matchIndex) => matchList[matchIndex];
-        public EGameResult GetResult() => result;
-        public int GetWins(ETeam team) => team switch
+        public int GetTotalMatches()
         {
-            ETeam.Home => homeWins,
-            ETeam.Away => awayWins,
-            _ => throw new ArgumentOutOfRangeException(nameof(team))
-        };
+            return totalMatches;
+        }
+
+        public int GetMatchCount()
+        {
+            return matchList.Count;
+        }
+
+        public MatchScore GetMatchScore(int matchIndex)
+        {
+            return matchList[matchIndex];
+        }
+
+        public EGameResult GetResult()
+        {
+            return result;
+        }
+
+        public int GetWins(ETeam team)
+        {
+            switch (team)
+            {
+                case ETeam.Home:
+                    return homeWins;
+                case ETeam.Away:
+                    return awayWins;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(team));
+            }
+        }
 
         // 동전 던지기의 선공 팀을 받는다. 재매치는 같은 매치 번호에서 새 시도로 교체한다.
         public bool TryStartMatch(ETeam firstTeam, out MatchScore match)
@@ -52,9 +74,9 @@ namespace ShootOut.Scoring
             }
 
             match = new MatchScore(totalRounds, firstTeam);
-            if (matchList.Count > 0 && matchList[matchList.Count - 1].NeedsReplay())
+            if (matchList.Count > 0 && matchList[^1].NeedsReplay())
             {
-                matchList[matchList.Count - 1] = match;
+                matchList[^1] = match;
             }
             else
             {
@@ -140,7 +162,7 @@ namespace ShootOut.Scoring
                 return null;
             }
 
-            MatchScore last = matchList[matchList.Count - 1];
+            MatchScore last = matchList[^1];
             return last.GetResult() == EMatchResult.Ongoing && !last.NeedsReplay() ? last : null;
         }
 

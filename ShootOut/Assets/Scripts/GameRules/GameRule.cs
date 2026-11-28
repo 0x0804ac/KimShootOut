@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using ShootOut.Scoring;
 
@@ -34,7 +34,7 @@ namespace ShootOut.GameRules
         public GameRuleData GetSnapshot() => current;
 
         // senderId는 방의 네트워크 계층에서 식별한 발신자다.
-        public EGameRuleResult TrySet<T>(string senderId, GameRuleDefinition<T> definition, T value) where T : struct
+        public EGameRuleResult TrySet<T>(long senderId, GameRuleDefinition<T> definition, T value) where T : struct
         {
             EGameRuleResult access = checkAccess(senderId);
             if (access != EGameRuleResult.Success)
@@ -71,7 +71,7 @@ namespace ShootOut.GameRules
         }
 
         // 경기 시작과 규칙 잠금을 함께 처리해 동점 재매치에도 같은 승수와 라운드 수를 사용한다.
-        public EGameRuleResult TryStartGame(string senderId, out GameRuleData snapshot, out GameScore score)
+        public EGameRuleResult TryStartGame(long senderId, out GameRuleData snapshot, out GameScore score)
         {
             snapshot = default;
             score = null;
@@ -104,9 +104,9 @@ namespace ShootOut.GameRules
             return true;
         }
 
-        private EGameRuleResult checkAccess(string senderId)
+        private EGameRuleResult checkAccess(long senderId)
         {
-            if (string.IsNullOrEmpty(senderId) || !roster.IsHost(senderId))
+            if (/*유효하지 않은 long 값 || */!roster.IsHost(senderId))
             {
                 return EGameRuleResult.NotHost;
             }

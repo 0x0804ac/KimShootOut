@@ -1,4 +1,4 @@
-using NUnit.Framework;
+﻿using NUnit.Framework;
 using ShootOut.Scoring;
 using UnityEditor;
 using UnityEngine.Localization.Tables;
@@ -7,15 +7,34 @@ namespace ShootOut.GameRules.Tests
 {
     public sealed class GameRuleTests
     {
+        private const long HOST = 1L;
+        private const long GUEST = 2L;
+
         private sealed class Roster : IGameRuleRoster
         {
             public int home = 1;
             public int away = 1;
             public int spectators;
-            public bool IsHost(string id) => id == "host";
-            public int GetHomePlayerCount() => home;
-            public int GetAwayPlayerCount() => away;
-            public int GetExternalSpectatorCount() => spectators;
+
+            public bool IsHost(long id)
+            {
+                return id == HOST;
+            }
+
+            public int GetHomePlayerCount()
+            {
+                return home;
+            }
+
+            public int GetAwayPlayerCount()
+            {
+                return away;
+            }
+
+            public int GetExternalSpectatorCount()
+            {
+                return spectators;
+            }
         }
 
         [Test]
@@ -44,14 +63,14 @@ namespace ShootOut.GameRules.Tests
             GameRule room = new GameRule(roster);
             int changes = 0;
             room.RulesChanged += snapshot => changes++;
-            Assert.That(room.TrySet("guest", GameRuleCatalog.sPlayersPerTeam, 3), Is.EqualTo(EGameRuleResult.NotHost));
-            Assert.That(room.TrySet("host", GameRuleCatalog.sItemSelectionTimeLimit, 12), Is.EqualTo(EGameRuleResult.InvalidValue));
-            Assert.That(room.TrySet("host", GameRuleCatalog.sPlayersPerTeam, 3), Is.EqualTo(EGameRuleResult.Success));
+            Assert.That(room.TrySet(GUEST, GameRuleCatalog.sPlayersPerTeam, 3), Is.EqualTo(EGameRuleResult.NotHost));
+            Assert.That(room.TrySet(HOST, GameRuleCatalog.sItemSelectionTimeLimit, 12), Is.EqualTo(EGameRuleResult.InvalidValue));
+            Assert.That(room.TrySet(HOST, GameRuleCatalog.sPlayersPerTeam, 3), Is.EqualTo(EGameRuleResult.Success));
             roster.away = 3;
-            Assert.That(room.TrySet("host", GameRuleCatalog.sPlayersPerTeam, 2), Is.EqualTo(EGameRuleResult.TeamCapacityExceeded));
-            Assert.That(room.TrySet("host", GameRuleCatalog.sAllowSpectators, true), Is.EqualTo(EGameRuleResult.Success));
+            Assert.That(room.TrySet(HOST, GameRuleCatalog.sPlayersPerTeam, 2), Is.EqualTo(EGameRuleResult.TeamCapacityExceeded));
+            Assert.That(room.TrySet(HOST, GameRuleCatalog.sAllowSpectators, true), Is.EqualTo(EGameRuleResult.Success));
             roster.spectators = 1;
-            Assert.That(room.TrySet("host", GameRuleCatalog.sAllowSpectators, false), Is.EqualTo(EGameRuleResult.ExternalSpectatorsPresent));
+            Assert.That(room.TrySet(HOST, GameRuleCatalog.sAllowSpectators, false), Is.EqualTo(EGameRuleResult.ExternalSpectatorsPresent));
             Assert.That(room.GetSnapshot().allowSpectators, Is.True);
             Assert.That(room.GetSnapshot().playersPerTeam, Is.EqualTo(3));
             Assert.That(changes, Is.EqualTo(2));
@@ -62,19 +81,19 @@ namespace ShootOut.GameRules.Tests
         {
             Roster roster = new Roster();
             GameRule room = new GameRule(roster);
-            room.TrySet("host", GameRuleCatalog.sPlayersPerTeam, 3);
-            room.TrySet("host", GameRuleCatalog.sMatchesToWin, 2);
-            room.TrySet("host", GameRuleCatalog.sRoundsPerMatch, 1);
+            room.TrySet(HOST, GameRuleCatalog.sPlayersPerTeam, 3);
+            room.TrySet(HOST, GameRuleCatalog.sMatchesToWin, 2);
+            room.TrySet(HOST, GameRuleCatalog.sRoundsPerMatch, 1);
             roster.away = 2;
-            Assert.That(room.TryStartGame("host", out _, out _), Is.EqualTo(EGameRuleResult.InvalidTeams));
+            Assert.That(room.TryStartGame(HOST, out _, out _), Is.EqualTo(EGameRuleResult.InvalidTeams));
             roster.home = 2;
-            Assert.That(room.TryStartGame("host", out GameRuleData snapshot, out GameScore score), Is.EqualTo(EGameRuleResult.Success));
+            Assert.That(room.TryStartGame(HOST, out GameRuleData snapshot, out GameScore score), Is.EqualTo(EGameRuleResult.Success));
             Assert.That(score.GetTotalMatches(), Is.EqualTo(3));
             Assert.That(room.TryReturnToLobby(), Is.False);
-            Assert.That(room.TrySet("host", GameRuleCatalog.sRoundsPerMatch, 5), Is.EqualTo(EGameRuleResult.GameInProgress));
+            Assert.That(room.TrySet(HOST, GameRuleCatalog.sRoundsPerMatch, 5), Is.EqualTo(EGameRuleResult.GameInProgress));
             Assert.That(score.TryForfeitGame(ETeam.Home), Is.True);
             Assert.That(room.TryReturnToLobby(), Is.True);
-            Assert.That(room.TrySet("host", GameRuleCatalog.sRoundsPerMatch, 5), Is.EqualTo(EGameRuleResult.Success));
+            Assert.That(room.TrySet(HOST, GameRuleCatalog.sRoundsPerMatch, 5), Is.EqualTo(EGameRuleResult.Success));
             Assert.That(snapshot.roundsPerMatch, Is.EqualTo(1));
         }
     }
