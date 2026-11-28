@@ -1,0 +1,6 @@
+{
+    "name": "ShootOut.Scoring.Tests",
+    "references": ["ShootOut.Scoring"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

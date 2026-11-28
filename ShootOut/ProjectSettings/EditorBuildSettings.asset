@@ -12,5 +12,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Practice Mode.unity
     guid: 5c10147e25343e64e91519057fa74718
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: bc98460a3fd6b414a91c2f1f4a35c54b, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: bfa28d09566ad554886c4399e9b31f82, type: 3}
+    com.unity.localization.settings: {fileID: 11400000, guid: 326dbff387c61ba498ad04a55cffdaa8, type: 2}
   m_UseUCBPForAssetBundles: 0

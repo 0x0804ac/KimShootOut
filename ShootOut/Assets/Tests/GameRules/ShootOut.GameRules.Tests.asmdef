@@ -1,0 +1,6 @@
+{
+    "name": "ShootOut.GameRules.Tests",
+    "references": ["ShootOut.GameRules", "ShootOut.Scoring", "Unity.Localization"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}
