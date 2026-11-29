@@ -14,17 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
   m_GroupName: Localization-Assets-Shared
   m_GUID: 20c5ab674b1d6bc47a27e18ab038445b
-  m_SerializeEntries:
-  - m_GUID: 765307b2cb648ae4ba9ad1ba5235b298
-    m_Address: Assets/Localization/KSO Client Settings Shared Data.asset
-    m_ReadOnly: 1
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 1a7b1b5fec3b444cb97a498d35f60e6e
-    m_Address: Assets/Localization/GameRules Shared Data.asset
-    m_ReadOnly: 1
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
+  m_SerializeEntries: []
   m_ReadOnly: 1
   m_Settings: {fileID: 11400000, guid: be39725d625ac464494a15b9b37db4af, type: 2}
   m_SchemaSet:

@@ -14,7 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
   m_GroupName: Default Local Group
   m_GUID: 165e3502f9f68d24aaa043e8c8f36ce3
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 1a7b1b5fec3b444cb97a498d35f60e6e
+    m_Address: Assets/Localization/Table/MatchSettings Shared Data.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 765307b2cb648ae4ba9ad1ba5235b298
+    m_Address: Assets/Localization/Table/Option Shared Data.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: be39725d625ac464494a15b9b37db4af, type: 2}
   m_SchemaSet:

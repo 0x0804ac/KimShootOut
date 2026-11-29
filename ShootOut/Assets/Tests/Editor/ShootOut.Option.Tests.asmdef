@@ -1,0 +1,17 @@
+{
+    "name": "ShootOut.Option.Tests",
+    "rootNamespace": "ShootOut.Option.Tests",
+    "references": [
+        "ShootOut.Option",
+        "Unity.InputSystem",
+        "Unity.InputSystem.TestFramework",
+        "Unity.Localization",
+        "Unity.ResourceManager"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}

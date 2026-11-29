@@ -15,13 +15,13 @@ MonoBehaviour:
   m_GroupName: Localization-Locales
   m_GUID: a60d2e0e431414a4393e8f08c160eb05
   m_SerializeEntries:
-  - m_GUID: 4e8f4f66ab93a594f924ec232cfa9dfc
+  - m_GUID: 77c10124a720e3642bbaa2584af57777
     m_Address: Korean
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: c0195501309f1d14e83383776f15ad49
+  - m_GUID: e3e9c57a0543ab843a135ea9c87f201c
     m_Address: English
     m_ReadOnly: 1
     m_SerializedLabels:

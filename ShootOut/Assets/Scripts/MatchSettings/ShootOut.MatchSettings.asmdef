@@ -1,0 +1,6 @@
+{
+    "name": "ShootOut.MatchSettings",
+    "rootNamespace": "ShootOut.MatchSettings",
+    "references": ["ShootOut.Scoring"],
+    "noEngineReferences": true
+}

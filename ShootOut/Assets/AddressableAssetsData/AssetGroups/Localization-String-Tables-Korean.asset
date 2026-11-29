@@ -16,14 +16,14 @@ MonoBehaviour:
   m_GUID: e4fb20562855c5b4b99a245c3a59c160
   m_SerializeEntries:
   - m_GUID: 2e1355fddbf4c7f46b6e9411db109905
-    m_Address: KSO Client Settings_ko
+    m_Address: Option_ko
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ko
     - Preload
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b601e2177af84f6fbfca99d8751938e0
-    m_Address: GameRules_ko
+    m_Address: MatchSetting_ko
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-ko

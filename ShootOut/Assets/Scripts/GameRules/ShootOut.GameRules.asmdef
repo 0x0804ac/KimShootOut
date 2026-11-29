@@ -1,6 +1,0 @@
-{
-    "name": "ShootOut.GameRules",
-    "rootNamespace": "ShootOut.GameRules",
-    "references": ["ShootOut.Scoring"],
-    "noEngineReferences": true
-}
