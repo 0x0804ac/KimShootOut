@@ -1,4 +1,4 @@
-using NUnit.Framework;
+﻿using NUnit.Framework;
 using ShootOut.Scoring;
 using UnityEditor;
 using UnityEngine.Localization.Tables;
@@ -48,7 +48,7 @@ namespace ShootOut.MatchSettings.Tests
             Assert.That(data.roundsPerMatch, Is.EqualTo(5));
             foreach (string code in new[] { "ko", "en" })
             {
-                StringTable table = AssetDatabase.LoadAssetAtPath<StringTable>($"Assets/Localization/MatchSettings_{code}.asset");
+                StringTable table = AssetDatabase.LoadAssetAtPath<StringTable>($"Assets/Localization/Table/MatchSettings_{code}.asset");
                 foreach (AMatchSettingDefinition setting in MatchSettingCatalog.GetDefinitions())
                 {
                     Assert.That(table.GetEntry(setting.GetNameKey())?.LocalizedValue, Is.Not.Null.And.Not.Empty);

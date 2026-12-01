@@ -1,9 +1,0 @@
-{
-    "name": "ShootOut.Option",
-    "rootNamespace": "ShootOut.Option",
-    "references": [
-        "Unity.InputSystem",
-        "Unity.Localization",
-        "Unity.ResourceManager"
-    ]
-}

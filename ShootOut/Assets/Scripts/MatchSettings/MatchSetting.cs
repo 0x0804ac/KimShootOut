@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using ShootOut.Scoring;
 
@@ -31,7 +31,10 @@ namespace ShootOut.MatchSettings
         }
 
         // 뒤늦게 입장한 참가자와 경기 로직에는 독립적인 값 복사본을 전달한다.
-        public MatchSettingData GetSnapshot() => current;
+        public MatchSettingData GetSnapshot()
+        {
+            return current;
+        }
 
         // senderId는 방의 네트워크 계층에서 식별한 발신자다.
         public EMatchSettingResult TrySet<T>(long senderId, MatchSettingDefinition<T> definition, T value) where T : struct
@@ -70,7 +73,7 @@ namespace ShootOut.MatchSettings
             return EMatchSettingResult.Success;
         }
 
-        // 경기 시작과 규칙 잠금을 함께 처리해 동점 재매치에도 같은 승수와 라운드 수를 사용한다.
+        // 경기가 시작되면 매치 설정을 바꿀 수 없다.
         public EMatchSettingResult TryStartGame(long senderId, out MatchSettingData snapshot, out GameScore score)
         {
             snapshot = default;
@@ -106,7 +109,7 @@ namespace ShootOut.MatchSettings
 
         private EMatchSettingResult checkAccess(long senderId)
         {
-            if (/*유효하지 않은 long 값 || */!roster.IsHost(senderId))
+            if (/*유효하지 않은 senderId || */!roster.IsHost(senderId))
             {
                 return EMatchSettingResult.NotHost;
             }
