@@ -1,6 +1,0 @@
-{
-    "name": "ShootOut.MatchSettings.Tests",
-    "references": ["ShootOut.MatchSettings", "ShootOut.Scoring", "Unity.Localization"],
-    "includePlatforms": ["Editor"],
-    "optionalUnityReferences": ["TestAssemblies"]
-}

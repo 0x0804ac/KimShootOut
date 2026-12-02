@@ -149,7 +149,7 @@ namespace ShootOut.Scoring
                 countWin(match.GetResult());
             }
 
-            // 현재 매치로 목표 승수에 도달해도 경기 종료 사유는 기권으로 기록한다.
+            // 현재 매치로 목표 승수에 도달하나, 그래도 경기 결과는 기권으로 기록한다.
             result = team == ETeam.Home ? EGameResult.HomeForfeit : EGameResult.AwayForfeit;
             ScoreChanged?.Invoke();
             return true;
@@ -188,6 +188,9 @@ namespace ShootOut.Scoring
             }
         }
 
-        private static bool isTeam(ETeam team) => team == ETeam.Home || team == ETeam.Away;
+        private static bool isTeam(ETeam team)
+        {
+            return team == ETeam.Home || team == ETeam.Away;
+        }
     }
 }

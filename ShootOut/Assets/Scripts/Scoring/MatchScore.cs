@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace ShootOut.Scoring
@@ -26,15 +26,39 @@ namespace ShootOut.Scoring
             }
         }
 
-        public int GetTotalRounds() => totalRounds;
-        public EMatchResult GetResult() => result;
-        public RoundScore GetRoundScore(int roundIndex) => roundList[roundIndex];
-        public int GetScore(ETeam team) => select(team, homeScore, awayScore);
-        public int GetCompletedShots(ETeam team) => select(team, homeCompletedShots, awayCompletedShots);
+        public int GetTotalRounds()
+        {
+            return totalRounds;
+        }
+
+        public EMatchResult GetResult()
+        {
+            return result;
+        }
+
+        public RoundScore GetRoundScore(int roundIndex)
+        {
+            return roundList[roundIndex];
+        }
+
+        public int GetScore(ETeam team)
+        {
+            return select(team, homeScore, awayScore);
+        }
+
+        public int GetCompletedShots(ETeam team)
+        {
+            return select(team, homeCompletedShots, awayCompletedShots);
+        }
 
         // 무효가 된 시도는 동전 던지기부터 재시작할 때까지 조회할 수 있다.
-        public bool NeedsReplay() => result == EMatchResult.Ongoing && homeCompletedShots == totalRounds &&
-            awayCompletedShots == totalRounds && homeScore == awayScore;
+        public bool NeedsReplay()
+        {
+            return result == EMatchResult.Ongoing &&
+                homeCompletedShots == totalRounds &&
+                awayCompletedShots == totalRounds &&
+                homeScore == awayScore;
+        }
 
         internal bool TryRecord(int roundIndex, ETeam team, EShotResult shot)
         {
@@ -78,7 +102,7 @@ namespace ShootOut.Scoring
                 awayScore += points;
             }
 
-            // 한 라운드 도중에도 역전이나 동점이 불가능해지는 즉시 끝난다.
+            // 지고 있는 팀이 동점을 만들 수 없다면 즉시 끝난다.
             if (homeScore - awayScore > totalRounds - awayCompletedShots)
             {
                 result = EMatchResult.HomeWin;
