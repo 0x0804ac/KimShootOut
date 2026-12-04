@@ -117,6 +117,7 @@ namespace ShootOut.GameScore
             return result.IsCompleted();
         }
 
+        // 다음 차례에 어느 팀에서 슛을 할 수 있는지 판단
         public ETeam NextTeam()
         {
             if (homeCompletedShots == awayCompletedShots)
@@ -137,10 +138,10 @@ namespace ShootOut.GameScore
             }
         }
 
-        // Changes to Pending/Ongoing do not increment score or completedShot counts.
-        internal bool TryRecordScore(ETeam team, EShotResult next, out EMatchResult result)
+        // Pending/Ongoing으로의 상태 변화는 점수나 슛 횟수를 늘리지 않는다.
+        internal bool TryRecordScore(ETeam team, EShotResult shotResult, out EMatchResult matchResult)
         {
-            result = this.result;
+            matchResult = result;
 
             if (!team.IsValid())
             {
@@ -158,7 +159,7 @@ namespace ShootOut.GameScore
             }
 
             RoundScore currentRound = GetCurrentRound();
-            if (!currentRound.TryRecord(team, next, out bool shotFinished, out bool scored))
+            if (!currentRound.TryRecord(team, shotResult, out bool shotFinished, out bool scored))
             {
                 return false;
             }
@@ -167,7 +168,7 @@ namespace ShootOut.GameScore
             {
                 recordShot(team, scored);
                 evaluateResult();
-                result = this.result;
+                matchResult = result;
             }
 
             return true;
@@ -189,14 +190,14 @@ namespace ShootOut.GameScore
             return true;
         }
 
-        internal bool TryForfeit(ETeam forfeitingTeam)
+        internal bool TryForfeitMatch(ETeam forfeitingTeam)
         {
             if (IsCompletedMatch() || !forfeitingTeam.IsValid())
             {
                 return false;
             }
 
-            recordForfeit(forfeitingTeam);
+            recordForfeitMatch(forfeitingTeam);
             return true;
         }
 
@@ -205,7 +206,7 @@ namespace ShootOut.GameScore
             roundList.Add(new RoundScore(roundList.Count + 1));
         }
 
-        private void recordForfeit(ETeam team)
+        private void recordForfeitMatch(ETeam team)
         {
             switch (team)
             {

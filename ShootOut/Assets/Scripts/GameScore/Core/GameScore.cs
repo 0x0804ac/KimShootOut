@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using static UnityEngine.InputSystem.InputControlScheme;
 
 namespace ShootOut.GameScore
 {
@@ -17,7 +18,7 @@ namespace ShootOut.GameScore
 
         public event Action<GameScore> ScoreChanged;
 
-        // Pass ONLY the finalized pre-game room settings into this constructor.
+        // 확정된 매치 설정값만 전달해야 한다.
         public GameScore(int matchesToWin, int roundsPerMatch)
         {
             if (matchesToWin < MatchSetting.MatchSettingCatalog.MATCHES_TO_WIN_MIN ||
@@ -211,7 +212,7 @@ namespace ShootOut.GameScore
             }
 
             MatchScore current = GetCurrentMatch();
-            if (current == null || !current.TryForfeit(forfeitingTeam))
+            if (current == null || !current.TryForfeitMatch(forfeitingTeam))
             {
                 return false;
             }
@@ -231,7 +232,7 @@ namespace ShootOut.GameScore
             MatchScore current = GetCurrentMatch();
             if (current != null && !current.IsCompletedMatch())
             {
-                if (!current.TryForfeit(forfeitingTeam))
+                if (!current.TryForfeitMatch(forfeitingTeam))
                 {
                     return false;
                 }
@@ -249,8 +250,18 @@ namespace ShootOut.GameScore
 
         private void applyCompletedMatch(MatchScore completedMatch)
         {
-            EMatchResult matchResult = completedMatch.GetMatchResult();
+            if (completedMatch == null || !completedMatch.IsCompletedMatch())
+            {
+                return;
+            }
 
+            EMatchResult matchResult = completedMatch.GetMatchResult();
+            applyMatchWin(matchResult);
+            evaluateResult();
+        }
+
+        private void applyMatchWin(EMatchResult matchResult)
+        {
             if (matchResult.IsWinFor(ETeam.Home))
             {
                 homeWins++;
@@ -259,7 +270,10 @@ namespace ShootOut.GameScore
             {
                 awayWins++;
             }
+        }
 
+        private void evaluateResult()
+        {
             if (homeWins >= matchesToWin)
             {
                 result = EGameResult.HomeWin;
@@ -267,21 +281,6 @@ namespace ShootOut.GameScore
             else if (awayWins >= matchesToWin)
             {
                 result = EGameResult.AwayWin;
-            }
-            else if (matchList.Count >= GetMaximumMatchCount())
-            {
-                if (homeWins > awayWins)
-                {
-                    result = EGameResult.HomeWin;
-                }
-                else if (awayWins > homeWins)
-                {
-                    result = EGameResult.AwayWin;
-                }
-                else
-                {
-                    throw new Exception($"Invalid game state after {readOnlyMatchList.Count} matches ({homeWins} : {awayWins})");
-                }
             }
         }
 

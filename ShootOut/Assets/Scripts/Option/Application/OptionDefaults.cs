@@ -8,8 +8,6 @@ namespace ShootOut.Option
 
         public static OptionData Create()
         {
-            Resolution current = Screen.currentResolution;
-
             return new OptionData(
                 DefaultLanguageOption(),
                 DefaultVideoOption(),
