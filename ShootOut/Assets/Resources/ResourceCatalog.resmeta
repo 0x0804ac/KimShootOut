@@ -1,0 +1,81 @@
+{
+    "version": 0,
+    "scene": "SinglePlay",
+    "relatedScenes": [
+        "Lobby",
+        "Multi"
+    ],
+    "groups": [
+        {
+            "name": "Group",
+            "priority": 0,
+            "resources": [
+                {
+                    "resource": {
+                        "guid": "75c85c80d7fda7949bb5c89fd437b941",
+                        "localFileId": 0
+                    },
+                    "key": "aemeath",
+                    "priorityMode": 0,
+                    "priority": 0,
+                    "priorityFunction": "",
+                    "memorySizeBytes": 2840672,
+                    "loadMemory": {
+                        "cpuBytes": 2840672,
+                        "gpuBytes": 1398120
+                    },
+                    "hasLoadMemory": true,
+                    "measuredInPlayMode": true,
+                    "measuredAssetHash": "c006ac631034c973a4a3082be095307d",
+                    "memoryUnit": "MB",
+                    "address": "",
+                    "label": "",
+                    "group": "",
+                    "loadKey": "stage3",
+                    "assetPath": "Assets/Textures/aemeath.jpg",
+                    "assetName": "aemeath",
+                    "assetType": "UnityEngine.Texture2D",
+                    "fileExtension": ".jpg",
+                    "original_address": "D:\\KimShootOut\\ShootOut\\Assets\\Textures\\aemeath.jpg",
+                    "originalFileName": "aemeath.jpg"
+                }
+            ]
+        },
+        {
+            "name": "Stages",
+            "priority": 0,
+            "resources": [
+                {
+                    "resource": {
+                        "guid": "2b84e752d74866d4ea1c80645f57e07d",
+                        "localFileId": 0
+                    },
+                    "key": "hsin",
+                    "priorityMode": 0,
+                    "priority": 0,
+                    "priorityFunction": "",
+                    "memorySizeBytes": 11742735,
+                    "loadMemory": {
+                        "cpuBytes": 11742735,
+                        "gpuBytes": 4729623
+                    },
+                    "hasLoadMemory": true,
+                    "measuredInPlayMode": true,
+                    "measuredAssetHash": "3fa844c66f2a748f9468a4a8758764a3",
+                    "memoryUnit": "MB",
+                    "address": "",
+                    "label": "",
+                    "group": "",
+                    "loadKey": "Stage1",
+                    "assetPath": "Assets/Textures/hsin.jpg",
+                    "assetName": "hsin",
+                    "assetType": "UnityEngine.Texture2D",
+                    "fileExtension": ".jpg",
+                    "original_address": "D:\\KimShootOut\\ShootOut\\Assets\\Textures\\hsin.jpg",
+                    "originalFileName": "hsin.jpg"
+                }
+            ]
+        }
+    ],
+    "addressableState": []
+}

@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement picking-mode="Ignore" class="stage-card">
+        <ui:VisualElement name="CardShade" picking-mode="Ignore" class="stage-card__shade"/>
+        <ui:Label name="CardTitle" text="카드 1" picking-mode="Ignore" class="stage-card__title"/>
+        <ui:Image name="Image"/>
+    </ui:VisualElement>
+</ui:UXML>

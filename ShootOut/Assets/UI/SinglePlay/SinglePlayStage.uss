@@ -1,0 +1,135 @@
+.single-play-screen {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(249, 250, 252);
+    color: rgb(32, 38, 49);
+}
+
+.stage-panel {
+    width: 92%;
+    height: 84%;
+    max-width: 960px;
+    max-height: 584px;
+    align-items: stretch;
+    overflow: hidden;
+    background-color: rgb(233, 237, 242);
+    border-radius: 14px;
+}
+
+.stage-viewport {
+    flex-grow: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.stage-slot {
+    position: absolute;
+    left: 29%;
+    top: 7%;
+    width: 42%;
+    height: 76%;
+    transform-origin: 50% 50%;
+}
+
+.stage-card {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(194, 196, 200);
+}
+
+.stage-card__shade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgb(72, 75, 82);
+    opacity: 0;
+}
+
+.stage-card__title {
+    margin: 0;
+    padding: 4px 9px;
+    color: rgb(45, 50, 58);
+    background-color: rgb(221, 224, 229);
+    border-radius: 3px;
+    font-size: 19px;
+    -unity-text-align: middle-center;
+}
+
+.stage-slot--preview {
+    translate: 69% 19%;
+    scale: 0.78 0.78;
+}
+
+.stage-slot--preview .stage-card__shade {
+    opacity: 1;
+}
+
+.stage-slot--buffer {
+    display: none;
+}
+
+.stage-navigation {
+    height: 19%;
+    min-height: 50px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.stage-button {
+    margin: 0;
+    height: 42px;
+    min-width: 64px;
+    padding: 0 15px;
+    color: rgb(32, 38, 49);
+    background-color: rgb(208, 214, 222);
+    border-width: 0;
+    border-radius: 6px;
+    font-size: 15px;
+    -unity-text-align: middle-center;
+}
+
+.stage-button:hover {
+    background-color: rgb(194, 202, 213);
+}
+
+.stage-button:active {
+    background-color: rgb(178, 188, 202);
+}
+
+.stage-button:focus {
+    border-width: 2px;
+    border-color: rgb(87, 98, 119);
+}
+
+.stage-button:disabled {
+    opacity: 1;
+    color: rgb(140, 147, 157);
+    background-color: rgb(222, 227, 233);
+    border-width: 0;
+}
+
+.stage-position {
+    min-width: 100px;
+    margin: 0 8px;
+    padding: 0;
+    font-size: 15px;
+    -unity-text-align: middle-center;
+}
+
+.stage-back {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    min-width: 52px;
+    height: 32px;
+    padding: 0 10px;
+    background-color: transparent;
+}
+
+

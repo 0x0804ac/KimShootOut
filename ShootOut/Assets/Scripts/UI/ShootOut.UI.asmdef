@@ -1,0 +1,8 @@
+{
+  "name": "ShootOut.UI",
+  "references": [
+	  "ShootOut.Utils",
+	  "Unity.Addressables",
+	  "Unity.ResourceManager"
+  ]
+}

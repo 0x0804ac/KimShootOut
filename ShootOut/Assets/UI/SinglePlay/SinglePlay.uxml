@@ -1,0 +1,23 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Template name="StageCard" src="project://database/Assets/UI/SinglePlay/StageCard.uxml?fileID=9197481963319205126&amp;guid=db059f270d38f5d96e45095bc424beb7&amp;type=3#StageCard"/>
+    <Style src="project://database/Assets/UI/SinglePlay/SinglePlayStage.uss?fileID=7433441132597879392&amp;guid=26eae3c22f01f26488ceab3976b3bc5f&amp;type=3#SinglePlayStage"/>
+    <ui:VisualElement name="SinglePlayScreen" class="single-play-screen">
+        <ui:VisualElement class="stage-panel">
+            <ui:VisualElement name="StageViewport" picking-mode="Ignore" class="stage-viewport">
+                <ui:Instance template="StageCard" name="StageSlot4" picking-mode="Ignore" class="stage-slot stage-slot--buffer"/>
+                <ui:Instance template="StageCard" name="StageSlot3" picking-mode="Ignore" class="stage-slot stage-slot--buffer"/>
+                <ui:Instance template="StageCard" name="StageSlot2" picking-mode="Ignore" class="stage-slot stage-slot--buffer"/>
+                <ui:Instance template="StageCard" name="StageSlot1" picking-mode="Ignore" class="stage-slot stage-slot--preview">
+                    <AttributeOverrides element-name="CardTitle" text="카드 2"/>
+                </ui:Instance>
+                <ui:Instance template="StageCard" name="StageSlot0" picking-mode="Ignore" class="stage-slot"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="stage-navigation">
+                <ui:Button name="Previous" text="Previous" class="stage-button"/>
+                <ui:Label name="StageName" text="선택: 1 / 8" picking-mode="Ignore" class="stage-position"/>
+                <ui:Button name="Next" text="Next" class="stage-button"/>
+            </ui:VisualElement>
+            <ui:Button name="Back" text="Back" class="stage-button stage-back"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

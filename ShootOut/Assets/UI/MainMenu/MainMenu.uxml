@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <ui:Button text="Single Play" name="SinglePlay" style="width: 183px; bottom: auto; top: 197px; left: 246px; position: absolute; white-space: pre;"/>
+    <ui:Label text="KimShootOut" style="position: absolute; top: 93px; left: 682px; font-size: 50px;"/>
+    <ui:Button text="Multi Play" name="MultiPlay" style="position: absolute; top: 258px; left: 245px; width: 180px;"/>
+    <ui:Button text="Option" name="Option" style="position: absolute; top: 333px; left: 245px; width: 180px;"/>
+</ui:UXML>

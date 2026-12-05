@@ -1,0 +1,13 @@
+{
+    "version": 0,
+    "scene": "MainMenu",
+    "relatedScenes": [],
+    "groups": [
+        {
+            "name": "Group",
+            "priority": 0,
+            "resources": []
+        }
+    ],
+    "addressableState": []
+}

@@ -1,0 +1,15 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement style="flex-grow: 1; position: absolute; top: 125px; left: 40px; height: 323px; width: 288px;">
+        <ui:Image style="margin-bottom: 5%; background-color: rgb(180, 180, 180); height: 335px;"/>
+        <ui:Button text="Re-roll" style="bottom: 0; left: auto; top: auto; right: auto;"/>
+    </ui:VisualElement>
+    <ui:VisualElement style="flex-grow: 1; position: absolute; top: 124px; left: 416px; height: 323px; width: 288px;">
+        <ui:Image style="margin-bottom: 5%; background-color: rgb(180, 180, 180); height: 335px;"/>
+        <ui:Button text="Re-roll" style="bottom: 0; left: auto; top: auto; right: auto;"/>
+    </ui:VisualElement>
+    <ui:VisualElement style="flex-grow: 1; position: absolute; top: 122px; left: 773px; height: 323px; width: 288px;">
+        <ui:Image style="margin-bottom: 5%; background-color: rgb(180, 180, 180); height: 335px;"/>
+        <ui:Button text="Re-roll" style="bottom: 0; left: auto; top: auto; right: auto;"/>
+    </ui:VisualElement>
+    <ui:Button text="Close" style="position: absolute; top: 489px; left: 526px;"/>
+</ui:UXML>
