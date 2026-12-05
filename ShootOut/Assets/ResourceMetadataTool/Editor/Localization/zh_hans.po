@@ -1,0 +1,454 @@
+msgid ""
+msgstr ""
+"Language: zh_hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Resource Metadata"
+msgstr "资源元数据"
+
+msgid "Add Local File"
+msgstr "添加本地文件"
+
+msgid "Open JSON"
+msgstr "打开 JSON"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Save As"
+msgstr "另存为"
+
+msgid "Apply Addressables on save"
+msgstr "保存时应用到 Addressables"
+
+msgid "Install Addressables in the Package Manager to apply addresses, labels, and groups when saving. You can still save the catalog as JSON."
+msgstr "要在保存时应用地址、标签和组，请在包管理器中安装 Addressables。仍可将目录保存为 JSON。"
+
+msgid "New JSON catalog"
+msgstr "新建 JSON 目录"
+
+msgid "Project asset"
+msgstr "项目资源"
+
+msgid "Add to List"
+msgstr "添加到列表"
+
+msgid "Add a local file or select a project asset."
+msgstr "请添加本地文件或选择项目资源。"
+
+msgid "This asset could not be found in the project."
+msgstr "在项目中找不到此资源。"
+
+msgid "Asset folder"
+msgstr "资源文件夹"
+
+msgid "Asset name"
+msgstr "资源名称"
+
+msgid "Enter the name without the extension. Changing it also renames the file in the project."
+msgstr "输入不含扩展名的名称。更改名称会同时重命名项目中的文件。"
+
+msgid "File extension"
+msgstr "文件扩展名"
+
+msgid "The file extension of the asset."
+msgstr "资源文件的扩展名。"
+
+msgid "Asset type"
+msgstr "资源类型"
+
+msgid "The Unity object type of the selected asset."
+msgstr "所选资源的 Unity 对象类型。"
+
+msgid "Priority"
+msgstr "优先级"
+
+msgid "Remove from List"
+msgstr "从列表中移除"
+
+msgid "Missing asset"
+msgstr "资源缺失"
+
+msgid "Missing sub-asset #{0}"
+msgstr "子资源 #{0} 缺失"
+
+msgid "Memory display unit"
+msgstr "内存显示单位"
+
+msgid "loaded in Play mode"
+msgstr "在播放模式中加载"
+
+msgid "loaded in the Editor"
+msgstr "在编辑器中加载"
+
+msgid "File address"
+msgstr "文件地址"
+
+msgid "The main asset and its sub-assets share this parent address."
+msgstr "主资源及同一文件中的子资源共享此父地址。"
+
+msgid "Label"
+msgstr "标签"
+
+msgid "Labels entered for the same file are applied to its parent Addressables entry."
+msgstr "同一文件的标签会应用到其父 Addressables 条目。"
+
+msgid "Addressables group"
+msgstr "Addressables 组"
+
+msgid "Applied load key  {0}"
+msgstr "已应用的加载键  {0}"
+
+msgid "Use the default group for new entries"
+msgstr "新条目使用默认组"
+
+msgid "Keep current group ({0})"
+msgstr "保留当前组（{0}）"
+
+msgid "Save your resource metadata changes to JSON?"
+msgstr "要将资源元数据的更改保存为 JSON 吗？"
+
+msgid "Select a resource"
+msgstr "选择资源"
+
+msgid "Open metadata"
+msgstr "打开元数据"
+
+msgid "Replace your unsaved changes with the selected JSON catalog?"
+msgstr "要用所选 JSON 目录替换未保存的更改吗？"
+
+msgid "Replace"
+msgstr "替换"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Discard changes"
+msgstr "放弃更改"
+
+msgid "Save metadata"
+msgstr "保存元数据"
+
+msgid "JSON saved · Files updated in Addressables: {0}"
+msgstr "JSON 已保存 · 已在 Addressables 中更新的文件数：{0}"
+
+msgid "JSON saved"
+msgstr "JSON 已保存"
+
+msgid "Items to review in the Console: {0}"
+msgstr "请在控制台中检查的项目数：{0}"
+
+msgid "Saving the JSON catalog was canceled."
+msgstr "已取消保存 JSON 目录。"
+
+msgid "OK"
+msgstr "确定"
+
+msgid "Select an asset you can edit in this project."
+msgstr "请选择可在此项目中编辑的资源。"
+
+msgid "Choose a folder in Assets or in an editable embedded package."
+msgstr "请选择 Assets 或可编辑的嵌入式包中的文件夹。"
+
+msgid "A folder cannot be moved into itself."
+msgstr "不能将文件夹移入其自身。"
+
+msgid "The file extension cannot be changed."
+msgstr "无法更改文件扩展名。"
+
+msgid "An asset with the same name already exists at the destination."
+msgstr "目标位置已存在同名资源。"
+
+msgid "Enter a valid file name for the asset and each folder."
+msgstr "请为资源和各级文件夹输入有效的文件名。"
+
+msgid "The Unity project folder could not be found."
+msgstr "找不到 Unity 项目文件夹。"
+
+msgid "The destination folder could not be created."
+msgstr "无法创建目标文件夹。"
+
+msgid "The selected source file could not be found."
+msgstr "找不到所选源文件。"
+
+msgid "Select the source file paired with the .meta file."
+msgstr "请选择与该 .meta 文件配对的源文件。"
+
+msgid "Several assets have identical contents. Use the project asset field to add the file you want."
+msgstr "多个资源的内容相同。请在项目资源字段选择并添加所需文件。"
+
+msgid "The import folder could not be created."
+msgstr "无法创建导入文件夹。"
+
+msgid "A separate folder could not be created for the file with the same name."
+msgstr "无法为同名文件创建单独的导入文件夹。"
+
+msgid "No loadable Unity resource was found."
+msgstr "找不到可加载的 Unity 资源。"
+
+msgid "The Unity Profiler could not determine the native memory size."
+msgstr "Unity Profiler 无法确定原生内存大小。"
+
+msgid "Play mode memory measurement failed for {0}. {1}"
+msgstr "无法在播放模式下测量 {0} 的内存。{1}"
+
+msgid "Select a saved asset in the Project window."
+msgstr "请在项目窗口中选择已保存的资源。"
+
+msgid "The project path for this object could not be found."
+msgstr "找不到此对象在项目中的资源路径。"
+
+msgid "No persistent identifier is available for this asset."
+msgstr "此资源没有可用于保存和还原的持久标识符。"
+
+msgid "Unity did not register this file as an asset."
+msgstr "Unity 未将此文件注册为资源。"
+
+msgid "Save the catalog with the .json extension."
+msgstr "请使用 .json 扩展名保存目录。"
+
+msgid "Specify one Addressables group per asset file."
+msgstr "请为同一资源文件指定一个 Addressables 组。"
+
+msgid "The Addressables project settings could not be created."
+msgstr "无法创建 Addressables 项目设置。"
+
+msgid "No editable Addressables group named “{0}” was found."
+msgstr "找不到名为“{0}”的可编辑 Addressables 组。"
+
+msgid "An editable Addressables group is required."
+msgstr "需要一个可编辑的 Addressables 组。"
+
+msgid "Addressables could not register this asset."
+msgstr "Addressables 无法注册此资源。"
+
+msgid "This file has multiple addresses. Enter the same file address for each of its entries."
+msgstr "此文件有多个地址。请为其各条目输入相同的文件地址。"
+
+msgid "Square brackets are reserved for sub-asset keys. Enter only the parent address."
+msgstr "方括号保留给子资源键。请只输入父地址。"
+
+msgid "The asset was not found. Only its metadata will be saved."
+msgstr "找不到此资源。将只保存其元数据。"
+
+msgid "Only project and package assets can be registered with Addressables."
+msgstr "只有项目和包中的资源可以注册到 Addressables。"
+
+msgid "This folder is reserved by Unity. The file will stay in place and only its metadata will be saved."
+msgstr "此文件夹由 Unity 保留。文件将保留在原位置，仅保存元数据。"
+
+msgid "This Editor asset type cannot be registered with Addressables for a build."
+msgstr "此编辑器资源类型无法注册为构建使用的 Addressables 资源。"
+
+msgid "This scene is in the build scene list. Remove it from that list before managing it with Addressables."
+msgstr "此场景已列入构建场景列表。请先将其移出列表，再使用 Addressables 管理。"
+
+msgid "The address could not be applied to {0}."
+msgstr "无法将地址应用到 {0}。"
+
+msgid "The label “{0}” could not be added to the Addressables label table."
+msgstr "无法将标签“{0}”添加到 Addressables 标签表。"
+
+msgid "The label “{0}” could not be applied."
+msgstr "无法应用标签“{0}”。"
+
+msgid "A unique sub-asset name could not be determined."
+msgstr "无法确定唯一的子资源名称。"
+
+msgid "Choose a JSON file with a resources array."
+msgstr "请选择包含 resources 数组的 JSON 文件。"
+
+msgid "Entry {0} has an invalid asset GUID."
+msgstr "第 {0} 项的资源 GUID 无效。"
+
+msgid "The asset in entry {0} is already in the list."
+msgstr "第 {0} 项的资源已在列表中。"
+
+msgid "Entry {0} has an invalid memory size."
+msgstr "第 {0} 项的内存大小无效。"
+
+msgid "The Addressables sync history is invalid."
+msgstr "Addressables 同步历史记录无效。"
+
+msgid "The file does not contain valid JSON."
+msgstr "文件中没有有效的 JSON 数据。"
+
+msgid "The scene group tree is invalid."
+msgstr "场景组树无效。"
+
+msgid "Scene / group paths"
+msgstr "场景 / 组路径"
+
+msgid "Enter one path per line, for example MainMenu/UI/Cards. A resource may belong to more than one scene."
+msgstr "每行输入一个路径，例如 MainMenu/UI/Cards。同一资源可以属于多个场景。"
+
+msgid "Browse scene groups"
+msgstr "浏览场景组"
+
+msgid "All groups"
+msgstr "所有组"
+
+msgid "Enter a scene/group path with a name for every level."
+msgstr "请输入场景或组路径，每一级都要有名称。"
+
+msgid "Choose the project import folder"
+msgstr "选择项目中的导入文件夹"
+
+msgid "CPU uses the native sizes of the asset and its dependencies. GPU is an estimate of their graphics allocations."
+msgstr "CPU 预算采用资源及其依赖项的原生内存大小。GPU 数值为其图形内存分配量的估算值。"
+
+msgid "Load memory has not been measured."
+msgstr "尚未测量加载所需的内存。"
+
+msgid "CPU budget {0} {2} · GPU estimate {1} {2} · {3}"
+msgstr "CPU 预算 {0} {2} · GPU 估算 {1} {2} · {3}"
+
+msgid "Save with Addressables sync enabled or move this asset into a Resources folder to load it at runtime."
+msgstr "如需在运行时加载，请启用 Addressables 同步后保存，或将此资源移入 Resources 文件夹。"
+
+msgid "Scene address"
+msgstr "场景地址"
+
+msgid "Related scene metadata"
+msgstr "关联场景元数据"
+
+msgid "Add group"
+msgstr "添加组"
+
+msgid "Group name"
+msgstr "组名"
+
+msgid "Group priority"
+msgstr "组优先级"
+
+msgid "Remove group"
+msgstr "删除组"
+
+msgid "Group"
+msgstr "组"
+
+msgid "Resource key"
+msgstr "资源键"
+
+msgid "Priority mode"
+msgstr "优先级模式"
+
+msgid "Static"
+msgstr "静态"
+
+msgid "Dynamic"
+msgstr "动态"
+
+msgid "Priority function"
+msgstr "优先级函数"
+
+msgid "New scene metadata"
+msgstr "新场景元数据"
+
+msgid "Create resource metadata"
+msgstr "创建资源元数据"
+
+msgid "Save changes to this scene metadata?"
+msgstr "保存此场景元数据的更改？"
+
+msgid "Metadata saved"
+msgstr "元数据已保存"
+
+msgid "Use the .resmeta, .resmetad, or .json extension."
+msgstr "请使用 .resmeta、.resmetad 或 .json 扩展名。"
+
+msgid "Enter a scene address."
+msgstr "请输入场景地址。"
+
+msgid "Enter a group name without path separators."
+msgstr "请输入不含路径分隔符的组名。"
+
+msgid "A group with this name already exists."
+msgstr "已存在同名的组。"
+
+msgid "Each resource must belong to exactly one scene group."
+msgstr "每项资源须属于一个场景组。"
+
+msgid "Enter a unique resource key for this scene."
+msgstr "请输入此场景内唯一的资源键。"
+
+msgid "Enter the registered priority function name."
+msgstr "请输入所注册的优先级函数名称。"
+
+msgid "This asset already belongs to the scene."
+msgstr "此资源已属于此场景。"
+
+msgid "Enter the name registered with ResourceManager.RegisterPriorityFunction."
+msgstr "请输入通过 ResourceManager.RegisterPriorityFunction 注册的名称。"
+
+msgid "Higher priorities load first and are evicted last."
+msgstr "数值越高，越早加载、越晚释放。"
+
+
+msgid "Owning group"
+msgstr "所属组"
+
+
+msgid "Choose a scene to open as new metadata."
+msgstr "选择要作为新元数据打开的场景。"
+
+msgid "Owning group for {0}"
+msgstr "{0} 的所属组"
+
+msgid "Editing"
+msgstr "编辑中"
+
+msgid "Selected"
+msgstr "已选择"
+
+msgid "No groups in this scene."
+msgstr "此场景暂无组。"
+
+msgid "Unsaved metadata"
+msgstr "未保存的元数据"
+
+msgid "{0} (new metadata)"
+msgstr "{0}（新元数据）"
+
+
+
+msgid "Open this scene as a new metadata file to edit it."
+msgstr "将此场景作为新的元数据文件打开并编辑。"
+
+msgid "Edit asset"
+msgstr "编辑资源"
+
+msgid "Edit group"
+msgstr "编辑组"
+
+msgid "Edit scene"
+msgstr "编辑场景"
+
+msgid "Remove {0} from related scenes"
+msgstr "从关联场景中移除 {0}"
+
+msgid "Resource Metadata Options"
+msgstr "资源元数据选项"
+
+msgid "Keyboard shortcuts"
+msgstr "快捷键设置"
+
+msgid "Change shortcut"
+msgstr "更改快捷键"
+
+msgid "Press shortcut…"
+msgstr "按下快捷键…"
+
+msgid "Press a key combination. Esc cancels."
+msgstr "按下新的组合键。按 Esc 取消。"
+
+msgid "Restore defaults"
+msgstr "恢复默认值"
+
+msgid "Save and Save As need different shortcuts."
+msgstr "请为保存和另存为指定不同的快捷键。"
+
+msgid "Unassigned"
+msgstr "未分配"

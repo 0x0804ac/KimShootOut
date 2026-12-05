@@ -1,0 +1,454 @@
+msgid ""
+msgstr ""
+"Language: zh_hant\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Resource Metadata"
+msgstr "資源中繼資料"
+
+msgid "Add Local File"
+msgstr "新增本機檔案"
+
+msgid "Open JSON"
+msgstr "開啟 JSON"
+
+msgid "Save"
+msgstr "儲存"
+
+msgid "Save As"
+msgstr "另存新檔"
+
+msgid "Apply Addressables on save"
+msgstr "儲存時套用至 Addressables"
+
+msgid "Install Addressables in the Package Manager to apply addresses, labels, and groups when saving. You can still save the catalog as JSON."
+msgstr "若要在儲存時套用位址、標籤和群組，請在套件管理員中安裝 Addressables。仍可將目錄儲存為 JSON。"
+
+msgid "New JSON catalog"
+msgstr "新增 JSON 目錄"
+
+msgid "Project asset"
+msgstr "專案資產"
+
+msgid "Add to List"
+msgstr "加入清單"
+
+msgid "Add a local file or select a project asset."
+msgstr "請新增本機檔案或選取專案資產。"
+
+msgid "This asset could not be found in the project."
+msgstr "在專案中找不到此資產。"
+
+msgid "Asset folder"
+msgstr "資產資料夾"
+
+msgid "Asset name"
+msgstr "資產名稱"
+
+msgid "Enter the name without the extension. Changing it also renames the file in the project."
+msgstr "請輸入不含副檔名的名稱。變更名稱也會重新命名專案中的檔案。"
+
+msgid "File extension"
+msgstr "副檔名"
+
+msgid "The file extension of the asset."
+msgstr "資產檔案的副檔名。"
+
+msgid "Asset type"
+msgstr "資產類型"
+
+msgid "The Unity object type of the selected asset."
+msgstr "所選資產的 Unity 物件類型。"
+
+msgid "Priority"
+msgstr "優先順序"
+
+msgid "Remove from List"
+msgstr "從清單移除"
+
+msgid "Missing asset"
+msgstr "找不到資產"
+
+msgid "Missing sub-asset #{0}"
+msgstr "找不到子資產 #{0}"
+
+msgid "Memory display unit"
+msgstr "記憶體顯示單位"
+
+msgid "loaded in Play mode"
+msgstr "在播放模式中載入"
+
+msgid "loaded in the Editor"
+msgstr "在編輯器中載入"
+
+msgid "File address"
+msgstr "檔案位址"
+
+msgid "The main asset and its sub-assets share this parent address."
+msgstr "主資產和同一檔案中的子資產共用此父位址。"
+
+msgid "Label"
+msgstr "標籤"
+
+msgid "Labels entered for the same file are applied to its parent Addressables entry."
+msgstr "同一檔案的標籤會套用至其上層 Addressables 項目。"
+
+msgid "Addressables group"
+msgstr "Addressables 群組"
+
+msgid "Applied load key  {0}"
+msgstr "已套用的載入鍵  {0}"
+
+msgid "Use the default group for new entries"
+msgstr "新項目使用預設群組"
+
+msgid "Keep current group ({0})"
+msgstr "保留目前群組（{0}）"
+
+msgid "Save your resource metadata changes to JSON?"
+msgstr "要將資源中繼資料的變更儲存為 JSON 嗎？"
+
+msgid "Select a resource"
+msgstr "選取資源"
+
+msgid "Open metadata"
+msgstr "開啟中繼資料"
+
+msgid "Replace your unsaved changes with the selected JSON catalog?"
+msgstr "要用所選的 JSON 目錄取代尚未儲存的變更嗎？"
+
+msgid "Replace"
+msgstr "取代"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Discard changes"
+msgstr "捨棄變更"
+
+msgid "Save metadata"
+msgstr "儲存中繼資料"
+
+msgid "JSON saved · Files updated in Addressables: {0}"
+msgstr "已儲存 JSON · 已在 Addressables 中更新的檔案數：{0}"
+
+msgid "JSON saved"
+msgstr "已儲存 JSON"
+
+msgid "Items to review in the Console: {0}"
+msgstr "請在主控台中檢查的項目數：{0}"
+
+msgid "Saving the JSON catalog was canceled."
+msgstr "已取消儲存 JSON 目錄。"
+
+msgid "OK"
+msgstr "確定"
+
+msgid "Select an asset you can edit in this project."
+msgstr "請選取可在此專案中編輯的資產。"
+
+msgid "Choose a folder in Assets or in an editable embedded package."
+msgstr "請選擇 Assets 或可編輯的內嵌套件中的資料夾。"
+
+msgid "A folder cannot be moved into itself."
+msgstr "無法將資料夾移至其自身內部。"
+
+msgid "The file extension cannot be changed."
+msgstr "無法變更副檔名。"
+
+msgid "An asset with the same name already exists at the destination."
+msgstr "目的地已有同名資產。"
+
+msgid "Enter a valid file name for the asset and each folder."
+msgstr "請為資產與各層資料夾輸入有效的檔案名稱。"
+
+msgid "The Unity project folder could not be found."
+msgstr "找不到 Unity 專案資料夾。"
+
+msgid "The destination folder could not be created."
+msgstr "無法建立目的地資料夾。"
+
+msgid "The selected source file could not be found."
+msgstr "找不到所選的來源檔案。"
+
+msgid "Select the source file paired with the .meta file."
+msgstr "請選取與該 .meta 檔案配對的來源檔案。"
+
+msgid "Several assets have identical contents. Use the project asset field to add the file you want."
+msgstr "多個資產的內容相同。請從專案資產欄位選取並加入所需的檔案。"
+
+msgid "The import folder could not be created."
+msgstr "無法建立匯入資料夾。"
+
+msgid "A separate folder could not be created for the file with the same name."
+msgstr "無法為同名檔案建立單獨的匯入資料夾。"
+
+msgid "No loadable Unity resource was found."
+msgstr "找不到可載入的 Unity 資源。"
+
+msgid "The Unity Profiler could not determine the native memory size."
+msgstr "Unity Profiler 無法取得原生記憶體大小。"
+
+msgid "Play mode memory measurement failed for {0}. {1}"
+msgstr "無法在播放模式下測量 {0} 的記憶體。{1}"
+
+msgid "Select a saved asset in the Project window."
+msgstr "請在專案視窗中選取已儲存的資產。"
+
+msgid "The project path for this object could not be found."
+msgstr "找不到此物件在專案中的資產路徑。"
+
+msgid "No persistent identifier is available for this asset."
+msgstr "此資產沒有可供儲存及還原的持久識別碼。"
+
+msgid "Unity did not register this file as an asset."
+msgstr "Unity 未將此檔案註冊為資產。"
+
+msgid "Save the catalog with the .json extension."
+msgstr "請使用 .json 副檔名儲存目錄。"
+
+msgid "Specify one Addressables group per asset file."
+msgstr "請為同一資產檔案指定一個 Addressables 群組。"
+
+msgid "The Addressables project settings could not be created."
+msgstr "無法建立 Addressables 專案設定。"
+
+msgid "No editable Addressables group named “{0}” was found."
+msgstr "找不到名為「{0}」的可編輯 Addressables 群組。"
+
+msgid "An editable Addressables group is required."
+msgstr "需要可編輯的 Addressables 群組。"
+
+msgid "Addressables could not register this asset."
+msgstr "Addressables 無法註冊此資產。"
+
+msgid "This file has multiple addresses. Enter the same file address for each of its entries."
+msgstr "此檔案有多個位址。請為其各項目輸入相同的檔案位址。"
+
+msgid "Square brackets are reserved for sub-asset keys. Enter only the parent address."
+msgstr "方括號保留給子資產鍵。請只輸入父位址。"
+
+msgid "The asset was not found. Only its metadata will be saved."
+msgstr "找不到此資產。僅會儲存其中繼資料。"
+
+msgid "Only project and package assets can be registered with Addressables."
+msgstr "只有專案和套件中的資產可以註冊至 Addressables。"
+
+msgid "This folder is reserved by Unity. The file will stay in place and only its metadata will be saved."
+msgstr "此資料夾由 Unity 保留。檔案會留在原位，僅儲存中繼資料。"
+
+msgid "This Editor asset type cannot be registered with Addressables for a build."
+msgstr "此編輯器資產類型無法註冊為建置使用的 Addressables 資產。"
+
+msgid "This scene is in the build scene list. Remove it from that list before managing it with Addressables."
+msgstr "此場景已列入建置場景清單。請先將其移出清單，再使用 Addressables 管理。"
+
+msgid "The address could not be applied to {0}."
+msgstr "無法將位址套用至 {0}。"
+
+msgid "The label “{0}” could not be added to the Addressables label table."
+msgstr "無法將標籤「{0}」加入 Addressables 標籤表。"
+
+msgid "The label “{0}” could not be applied."
+msgstr "無法套用標籤「{0}」。"
+
+msgid "A unique sub-asset name could not be determined."
+msgstr "無法確定唯一的子資產名稱。"
+
+msgid "Choose a JSON file with a resources array."
+msgstr "請選擇包含 resources 陣列的 JSON 檔案。"
+
+msgid "Entry {0} has an invalid asset GUID."
+msgstr "第 {0} 項的資產 GUID 無效。"
+
+msgid "The asset in entry {0} is already in the list."
+msgstr "第 {0} 項的資產已在清單中。"
+
+msgid "Entry {0} has an invalid memory size."
+msgstr "第 {0} 項的記憶體大小無效。"
+
+msgid "The Addressables sync history is invalid."
+msgstr "Addressables 同步紀錄無效。"
+
+msgid "The file does not contain valid JSON."
+msgstr "檔案中沒有有效的 JSON 資料。"
+
+msgid "The scene group tree is invalid."
+msgstr "場景群組樹無效。"
+
+msgid "Scene / group paths"
+msgstr "場景 / 群組路徑"
+
+msgid "Enter one path per line, for example MainMenu/UI/Cards. A resource may belong to more than one scene."
+msgstr "每行輸入一個路徑，例如 MainMenu/UI/Cards。同一資源可屬於多個場景。"
+
+msgid "Browse scene groups"
+msgstr "瀏覽場景群組"
+
+msgid "All groups"
+msgstr "所有群組"
+
+msgid "Enter a scene/group path with a name for every level."
+msgstr "請輸入場景或群組路徑，每一層都必須有名稱。"
+
+msgid "Choose the project import folder"
+msgstr "選擇專案中的匯入資料夾"
+
+msgid "CPU uses the native sizes of the asset and its dependencies. GPU is an estimate of their graphics allocations."
+msgstr "CPU 預算採用資源及其相依項目的原生記憶體大小。GPU 數值是圖形記憶體配置量的估計值。"
+
+msgid "Load memory has not been measured."
+msgstr "尚未測量載入所需的記憶體。"
+
+msgid "CPU budget {0} {2} · GPU estimate {1} {2} · {3}"
+msgstr "CPU 預算 {0} {2} · GPU 估計 {1} {2} · {3}"
+
+msgid "Save with Addressables sync enabled or move this asset into a Resources folder to load it at runtime."
+msgstr "若要在執行時載入，請啟用 Addressables 同步後儲存，或將此資源移至 Resources 資料夾。"
+
+msgid "Scene address"
+msgstr "場景位址"
+
+msgid "Related scene metadata"
+msgstr "關聯場景中繼資料"
+
+msgid "Add group"
+msgstr "新增群組"
+
+msgid "Group name"
+msgstr "群組名稱"
+
+msgid "Group priority"
+msgstr "群組優先順序"
+
+msgid "Remove group"
+msgstr "刪除群組"
+
+msgid "Group"
+msgstr "群組"
+
+msgid "Resource key"
+msgstr "資源鍵"
+
+msgid "Priority mode"
+msgstr "優先順序模式"
+
+msgid "Static"
+msgstr "靜態"
+
+msgid "Dynamic"
+msgstr "動態"
+
+msgid "Priority function"
+msgstr "優先順序函式"
+
+msgid "New scene metadata"
+msgstr "新場景中繼資料"
+
+msgid "Create resource metadata"
+msgstr "建立資源中繼資料"
+
+msgid "Save changes to this scene metadata?"
+msgstr "要儲存此場景中繼資料的變更嗎？"
+
+msgid "Metadata saved"
+msgstr "已儲存中繼資料"
+
+msgid "Use the .resmeta, .resmetad, or .json extension."
+msgstr "請使用 .resmeta、.resmetad 或 .json 副檔名。"
+
+msgid "Enter a scene address."
+msgstr "請輸入場景位址。"
+
+msgid "Enter a group name without path separators."
+msgstr "請輸入不含路徑分隔符號的群組名稱。"
+
+msgid "A group with this name already exists."
+msgstr "已有同名的群組。"
+
+msgid "Each resource must belong to exactly one scene group."
+msgstr "每項資源須屬於一個場景群組。"
+
+msgid "Enter a unique resource key for this scene."
+msgstr "請輸入此場景內唯一的資源鍵。"
+
+msgid "Enter the registered priority function name."
+msgstr "請輸入註冊的優先順序函式名稱。"
+
+msgid "This asset already belongs to the scene."
+msgstr "此資產已屬於此場景。"
+
+msgid "Enter the name registered with ResourceManager.RegisterPriorityFunction."
+msgstr "請輸入透過 ResourceManager.RegisterPriorityFunction 註冊的名稱。"
+
+msgid "Higher priorities load first and are evicted last."
+msgstr "數值越高，越早載入、越晚釋放。"
+
+
+msgid "Owning group"
+msgstr "所屬群組"
+
+
+msgid "Choose a scene to open as new metadata."
+msgstr "選擇要作為新中繼資料開啟的場景。"
+
+msgid "Owning group for {0}"
+msgstr "{0} 的所屬群組"
+
+msgid "Editing"
+msgstr "編輯中"
+
+msgid "Selected"
+msgstr "已選取"
+
+msgid "No groups in this scene."
+msgstr "此場景尚無群組。"
+
+msgid "Unsaved metadata"
+msgstr "尚未儲存的中繼資料"
+
+msgid "{0} (new metadata)"
+msgstr "{0}（新中繼資料）"
+
+
+
+msgid "Open this scene as a new metadata file to edit it."
+msgstr "將此場景作為新的中繼資料檔案開啟並編輯。"
+
+msgid "Edit asset"
+msgstr "編輯資產"
+
+msgid "Edit group"
+msgstr "編輯群組"
+
+msgid "Edit scene"
+msgstr "編輯場景"
+
+msgid "Remove {0} from related scenes"
+msgstr "從關聯場景移除 {0}"
+
+msgid "Resource Metadata Options"
+msgstr "資源中繼資料選項"
+
+msgid "Keyboard shortcuts"
+msgstr "快速鍵設定"
+
+msgid "Change shortcut"
+msgstr "變更快速鍵"
+
+msgid "Press shortcut…"
+msgstr "請按快速鍵…"
+
+msgid "Press a key combination. Esc cancels."
+msgstr "請按新的組合鍵。按 Esc 取消。"
+
+msgid "Restore defaults"
+msgstr "還原預設值"
+
+msgid "Save and Save As need different shortcuts."
+msgstr "請為儲存和另存新檔指定不同的快速鍵。"
+
+msgid "Unassigned"
+msgstr "未指派"

@@ -1,0 +1,454 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Resource Metadata"
+msgstr "リソースメタデータ"
+
+msgid "Add Local File"
+msgstr "ローカルファイルを追加"
+
+msgid "Open JSON"
+msgstr "JSON を開く"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Save As"
+msgstr "名前を付けて保存"
+
+msgid "Apply Addressables on save"
+msgstr "保存時に Addressables に適用"
+
+msgid "Install Addressables in the Package Manager to apply addresses, labels, and groups when saving. You can still save the catalog as JSON."
+msgstr "保存時にアドレス、ラベル、グループを適用するには、パッケージマネージャーで Addressables をインストールしてください。カタログは JSON として保存できます。"
+
+msgid "New JSON catalog"
+msgstr "新しい JSON カタログ"
+
+msgid "Project asset"
+msgstr "プロジェクトアセット"
+
+msgid "Add to List"
+msgstr "リストに追加"
+
+msgid "Add a local file or select a project asset."
+msgstr "ローカルファイルを追加するか、プロジェクトのアセットを選択してください。"
+
+msgid "This asset could not be found in the project."
+msgstr "プロジェクト内にこのアセットが見つかりません。"
+
+msgid "Asset folder"
+msgstr "アセットフォルダー"
+
+msgid "Asset name"
+msgstr "アセット名"
+
+msgid "Enter the name without the extension. Changing it also renames the file in the project."
+msgstr "拡張子を除いた名前を入力します。変更するとプロジェクト内のファイル名も変わります。"
+
+msgid "File extension"
+msgstr "ファイル拡張子"
+
+msgid "The file extension of the asset."
+msgstr "アセットファイルの拡張子です。"
+
+msgid "Asset type"
+msgstr "アセットの型"
+
+msgid "The Unity object type of the selected asset."
+msgstr "選択したアセットの Unity オブジェクトの型です。"
+
+msgid "Priority"
+msgstr "優先度"
+
+msgid "Remove from List"
+msgstr "リストから削除"
+
+msgid "Missing asset"
+msgstr "アセットが見つかりません"
+
+msgid "Missing sub-asset #{0}"
+msgstr "サブアセット #{0} が見つかりません"
+
+msgid "Memory display unit"
+msgstr "メモリの表示単位"
+
+msgid "loaded in Play mode"
+msgstr "再生モードでロード"
+
+msgid "loaded in the Editor"
+msgstr "エディターでロード"
+
+msgid "File address"
+msgstr "ファイルのアドレス"
+
+msgid "The main asset and its sub-assets share this parent address."
+msgstr "同じファイルのメインアセットとサブアセットが共有する親アドレスです。"
+
+msgid "Label"
+msgstr "ラベル"
+
+msgid "Labels entered for the same file are applied to its parent Addressables entry."
+msgstr "同じファイルに設定したラベルは、親の Addressables エントリに適用されます。"
+
+msgid "Addressables group"
+msgstr "Addressables グループ"
+
+msgid "Applied load key  {0}"
+msgstr "適用済みのロードキー  {0}"
+
+msgid "Use the default group for new entries"
+msgstr "新規登録時はデフォルトグループを使用"
+
+msgid "Keep current group ({0})"
+msgstr "現在のグループを維持 ({0})"
+
+msgid "Save your resource metadata changes to JSON?"
+msgstr "リソースメタデータの変更を JSON に保存しますか？"
+
+msgid "Select a resource"
+msgstr "リソースを選択"
+
+msgid "Open metadata"
+msgstr "メタデータを開く"
+
+msgid "Replace your unsaved changes with the selected JSON catalog?"
+msgstr "未保存の変更を、選択した JSON カタログで置き換えますか？"
+
+msgid "Replace"
+msgstr "置き換える"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Discard changes"
+msgstr "変更を破棄"
+
+msgid "Save metadata"
+msgstr "メタデータを保存"
+
+msgid "JSON saved · Files updated in Addressables: {0}"
+msgstr "JSON を保存しました · Addressables で更新したファイル数：{0}"
+
+msgid "JSON saved"
+msgstr "JSON を保存しました"
+
+msgid "Items to review in the Console: {0}"
+msgstr "コンソールで確認する項目数：{0}"
+
+msgid "Saving the JSON catalog was canceled."
+msgstr "JSON カタログの保存をキャンセルしました。"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Select an asset you can edit in this project."
+msgstr "このプロジェクトで編集できるアセットを選択してください。"
+
+msgid "Choose a folder in Assets or in an editable embedded package."
+msgstr "Assets または編集可能な埋め込みパッケージ内のフォルダーを指定してください。"
+
+msgid "A folder cannot be moved into itself."
+msgstr "フォルダーをそのフォルダー自身の中には移動できません。"
+
+msgid "The file extension cannot be changed."
+msgstr "ファイル拡張子は変更できません。"
+
+msgid "An asset with the same name already exists at the destination."
+msgstr "移動先に同名のアセットがあります。"
+
+msgid "Enter a valid file name for the asset and each folder."
+msgstr "アセットと各フォルダーに有効なファイル名を入力してください。"
+
+msgid "The Unity project folder could not be found."
+msgstr "Unity プロジェクトのフォルダーが見つかりません。"
+
+msgid "The destination folder could not be created."
+msgstr "移動先のフォルダーを作成できません。"
+
+msgid "The selected source file could not be found."
+msgstr "選択したソースファイルが見つかりません。"
+
+msgid "Select the source file paired with the .meta file."
+msgstr ".meta ファイルに対応するソースファイルを選択してください。"
+
+msgid "Several assets have identical contents. Use the project asset field to add the file you want."
+msgstr "内容が同じアセットが複数あります。プロジェクトアセット欄で目的のファイルを選んで追加してください。"
+
+msgid "The import folder could not be created."
+msgstr "インポート先のフォルダーを作成できません。"
+
+msgid "A separate folder could not be created for the file with the same name."
+msgstr "同名のファイルをインポートするための別のフォルダーを作成できません。"
+
+msgid "No loadable Unity resource was found."
+msgstr "ロード可能な Unity リソースが見つかりません。"
+
+msgid "The Unity Profiler could not determine the native memory size."
+msgstr "Unity Profiler でネイティブメモリのサイズを取得できません。"
+
+msgid "Play mode memory measurement failed for {0}. {1}"
+msgstr "{0} の再生モードでのメモリ計測に失敗しました。{1}"
+
+msgid "Select a saved asset in the Project window."
+msgstr "プロジェクトウィンドウで保存済みのアセットを選択してください。"
+
+msgid "The project path for this object could not be found."
+msgstr "このオブジェクトのプロジェクト内のアセットパスが見つかりません。"
+
+msgid "No persistent identifier is available for this asset."
+msgstr "このアセットを保存して復元するための識別子がありません。"
+
+msgid "Unity did not register this file as an asset."
+msgstr "Unity はこのファイルをアセットとして登録しませんでした。"
+
+msgid "Save the catalog with the .json extension."
+msgstr "カタログは .json 拡張子で保存してください。"
+
+msgid "Specify one Addressables group per asset file."
+msgstr "同じアセットファイルには同じ Addressables グループを指定してください。"
+
+msgid "The Addressables project settings could not be created."
+msgstr "Addressables のプロジェクト設定を作成できません。"
+
+msgid "No editable Addressables group named “{0}” was found."
+msgstr "「{0}」という名前の編集可能な Addressables グループが見つかりません。"
+
+msgid "An editable Addressables group is required."
+msgstr "編集可能な Addressables グループが必要です。"
+
+msgid "Addressables could not register this asset."
+msgstr "Addressables にこのアセットを登録できませんでした。"
+
+msgid "This file has multiple addresses. Enter the same file address for each of its entries."
+msgstr "同じファイルに複数のアドレスがあります。各項目に同じファイルアドレスを入力してください。"
+
+msgid "Square brackets are reserved for sub-asset keys. Enter only the parent address."
+msgstr "角括弧はサブアセットのキーに使用します。親のアドレスのみ入力してください。"
+
+msgid "The asset was not found. Only its metadata will be saved."
+msgstr "アセットが見つからないため、メタデータのみを保存します。"
+
+msgid "Only project and package assets can be registered with Addressables."
+msgstr "Addressables に登録できるのはプロジェクトまたはパッケージ内のアセットのみです。"
+
+msgid "This folder is reserved by Unity. The file will stay in place and only its metadata will be saved."
+msgstr "Unity の予約フォルダーです。ファイルは移動せず、メタデータのみを保存します。"
+
+msgid "This Editor asset type cannot be registered with Addressables for a build."
+msgstr "このエディター用アセット型は、ビルド用の Addressables アセットとして登録できません。"
+
+msgid "This scene is in the build scene list. Remove it from that list before managing it with Addressables."
+msgstr "このシーンはビルドシーンのリストに含まれています。Addressables で管理するには、先にリストから除外してください。"
+
+msgid "The address could not be applied to {0}."
+msgstr "{0} にアドレスを適用できませんでした。"
+
+msgid "The label “{0}” could not be added to the Addressables label table."
+msgstr "Addressables のラベルテーブルに「{0}」を追加できませんでした。"
+
+msgid "The label “{0}” could not be applied."
+msgstr "ラベル「{0}」を適用できませんでした。"
+
+msgid "A unique sub-asset name could not be determined."
+msgstr "一意のサブアセット名を特定できません。"
+
+msgid "Choose a JSON file with a resources array."
+msgstr "resources 配列を含む JSON ファイルを選択してください。"
+
+msgid "Entry {0} has an invalid asset GUID."
+msgstr "項目 {0} のアセット GUID が無効です。"
+
+msgid "The asset in entry {0} is already in the list."
+msgstr "項目 {0} のアセットは既にリストにあります。"
+
+msgid "Entry {0} has an invalid memory size."
+msgstr "項目 {0} のメモリサイズが無効です。"
+
+msgid "The Addressables sync history is invalid."
+msgstr "Addressables の同期履歴が無効です。"
+
+msgid "The file does not contain valid JSON."
+msgstr "ファイルに有効な JSON データがありません。"
+
+msgid "The scene group tree is invalid."
+msgstr "シーングループのツリーが無効です。"
+
+msgid "Scene / group paths"
+msgstr "シーン / グループのパス"
+
+msgid "Enter one path per line, for example MainMenu/UI/Cards. A resource may belong to more than one scene."
+msgstr "MainMenu/UI/Cards のように、1 行に 1 つのパスを入力してください。同じリソースを複数のシーンに含められます。"
+
+msgid "Browse scene groups"
+msgstr "シーングループを表示"
+
+msgid "All groups"
+msgstr "すべてのグループ"
+
+msgid "Enter a scene/group path with a name for every level."
+msgstr "各階層に名前を指定したシーン / グループのパスを入力してください。"
+
+msgid "Choose the project import folder"
+msgstr "プロジェクトのインポート先フォルダーを選択"
+
+msgid "CPU uses the native sizes of the asset and its dependencies. GPU is an estimate of their graphics allocations."
+msgstr "CPU にはアセットと依存アセットのネイティブメモリサイズを使用します。GPU はグラフィックスメモリ割り当て量の推定値です。"
+
+msgid "Load memory has not been measured."
+msgstr "ロード時のメモリ使用量は未計測です。"
+
+msgid "CPU budget {0} {2} · GPU estimate {1} {2} · {3}"
+msgstr "CPU 予算 {0} {2} · GPU 推定 {1} {2} · {3}"
+
+msgid "Save with Addressables sync enabled or move this asset into a Resources folder to load it at runtime."
+msgstr "ランタイムでロードするには、Addressables の同期を有効にして保存するか、アセットを Resources フォルダーに移動してください。"
+
+msgid "Scene address"
+msgstr "シーンアドレス"
+
+msgid "Related scene metadata"
+msgstr "関連シーンのメタデータ"
+
+msgid "Add group"
+msgstr "グループを追加"
+
+msgid "Group name"
+msgstr "グループ名"
+
+msgid "Group priority"
+msgstr "グループの優先度"
+
+msgid "Remove group"
+msgstr "グループを削除"
+
+msgid "Group"
+msgstr "グループ"
+
+msgid "Resource key"
+msgstr "リソースキー"
+
+msgid "Priority mode"
+msgstr "優先度の設定方式"
+
+msgid "Static"
+msgstr "固定"
+
+msgid "Dynamic"
+msgstr "動的"
+
+msgid "Priority function"
+msgstr "優先度関数"
+
+msgid "New scene metadata"
+msgstr "新しいシーンメタデータ"
+
+msgid "Create resource metadata"
+msgstr "リソースメタデータを作成"
+
+msgid "Save changes to this scene metadata?"
+msgstr "このシーンメタデータの変更を保存しますか？"
+
+msgid "Metadata saved"
+msgstr "メタデータを保存しました"
+
+msgid "Use the .resmeta, .resmetad, or .json extension."
+msgstr ".resmeta、.resmetad、.json のいずれかの拡張子を使用してください。"
+
+msgid "Enter a scene address."
+msgstr "シーンアドレスを入力してください。"
+
+msgid "Enter a group name without path separators."
+msgstr "パス区切りを含まないグループ名を入力してください。"
+
+msgid "A group with this name already exists."
+msgstr "同名のグループが既にあります。"
+
+msgid "Each resource must belong to exactly one scene group."
+msgstr "各リソースは 1 つのシーングループに属する必要があります。"
+
+msgid "Enter a unique resource key for this scene."
+msgstr "このシーンで一意のリソースキーを入力してください。"
+
+msgid "Enter the registered priority function name."
+msgstr "登録する優先度関数名を入力してください。"
+
+msgid "This asset already belongs to the scene."
+msgstr "このアセットはこのシーンに登録済みです。"
+
+msgid "Enter the name registered with ResourceManager.RegisterPriorityFunction."
+msgstr "ResourceManager.RegisterPriorityFunction で登録した名前を入力してください。"
+
+msgid "Higher priorities load first and are evicted last."
+msgstr "値が大きいほど先にロードされ、後で解放されます。"
+
+
+msgid "Owning group"
+msgstr "所属グループ"
+
+
+msgid "Choose a scene to open as new metadata."
+msgstr "新しいメタデータとして開くシーンを選択してください。"
+
+msgid "Owning group for {0}"
+msgstr "{0} の所属グループ"
+
+msgid "Editing"
+msgstr "編集中"
+
+msgid "Selected"
+msgstr "選択中"
+
+msgid "No groups in this scene."
+msgstr "このシーンにはまだグループがありません。"
+
+msgid "Unsaved metadata"
+msgstr "未保存のメタデータ"
+
+msgid "{0} (new metadata)"
+msgstr "{0}（新規メタデータ）"
+
+
+
+msgid "Open this scene as a new metadata file to edit it."
+msgstr "このシーンを新しいメタデータファイルとして開いて編集します。"
+
+msgid "Edit asset"
+msgstr "アセットを編集"
+
+msgid "Edit group"
+msgstr "グループを編集"
+
+msgid "Edit scene"
+msgstr "シーンを編集"
+
+msgid "Remove {0} from related scenes"
+msgstr "関連シーンから {0} を削除"
+
+msgid "Resource Metadata Options"
+msgstr "リソースメタデータのオプション"
+
+msgid "Keyboard shortcuts"
+msgstr "キーボードショートカット"
+
+msgid "Change shortcut"
+msgstr "ショートカットを変更"
+
+msgid "Press shortcut…"
+msgstr "キーを入力…"
+
+msgid "Press a key combination. Esc cancels."
+msgstr "新しいキーの組み合わせを押してください。Esc でキャンセルします。"
+
+msgid "Restore defaults"
+msgstr "既定値に戻す"
+
+msgid "Save and Save As need different shortcuts."
+msgstr "保存と名前を付けて保存には別々のショートカットを指定してください。"
+
+msgid "Unassigned"
+msgstr "未設定"

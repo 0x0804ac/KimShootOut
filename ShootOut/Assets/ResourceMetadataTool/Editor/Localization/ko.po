@@ -1,0 +1,454 @@
+msgid ""
+msgstr ""
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Resource Metadata"
+msgstr "리소스 메타데이터"
+
+msgid "Add Local File"
+msgstr "로컬 파일 추가"
+
+msgid "Open JSON"
+msgstr "JSON 열기"
+
+msgid "Save"
+msgstr "저장"
+
+msgid "Save As"
+msgstr "다른 이름으로 저장"
+
+msgid "Apply Addressables on save"
+msgstr "저장 시 Addressables 적용"
+
+msgid "Install Addressables in the Package Manager to apply addresses, labels, and groups when saving. You can still save the catalog as JSON."
+msgstr "저장 시 주소, 라벨, 그룹을 적용하려면 패키지 관리자에서 Addressables를 설치하세요. 카탈로그는 JSON으로 저장할 수 있습니다."
+
+msgid "New JSON catalog"
+msgstr "새 JSON 목록"
+
+msgid "Project asset"
+msgstr "프로젝트 에셋"
+
+msgid "Add to List"
+msgstr "목록에 추가"
+
+msgid "Add a local file or select a project asset."
+msgstr "로컬 파일을 추가하거나 프로젝트 에셋을 선택하세요."
+
+msgid "This asset could not be found in the project."
+msgstr "프로젝트에서 이 에셋을 찾을 수 없습니다."
+
+msgid "Asset folder"
+msgstr "에셋 폴더 경로"
+
+msgid "Asset name"
+msgstr "에셋 이름"
+
+msgid "Enter the name without the extension. Changing it also renames the file in the project."
+msgstr "확장자를 제외한 이름입니다. 변경하면 프로젝트의 파일 이름도 바뀝니다."
+
+msgid "File extension"
+msgstr "파일 확장자"
+
+msgid "The file extension of the asset."
+msgstr "에셋 파일의 확장자입니다."
+
+msgid "Asset type"
+msgstr "에셋 타입"
+
+msgid "The Unity object type of the selected asset."
+msgstr "선택한 Unity 오브젝트의 타입입니다."
+
+msgid "Priority"
+msgstr "우선순위"
+
+msgid "Remove from List"
+msgstr "목록에서 제거"
+
+msgid "Missing asset"
+msgstr "에셋 없음"
+
+msgid "Missing sub-asset #{0}"
+msgstr "서브 에셋 없음 #{0}"
+
+msgid "Memory display unit"
+msgstr "메모리 표시 단위"
+
+msgid "loaded in Play mode"
+msgstr "Play 모드 로드"
+
+msgid "loaded in the Editor"
+msgstr "에디터 로드"
+
+msgid "File address"
+msgstr "파일 주소"
+
+msgid "The main asset and its sub-assets share this parent address."
+msgstr "메인 에셋과 같은 파일의 서브 에셋이 공유하는 부모 주소입니다."
+
+msgid "Label"
+msgstr "라벨"
+
+msgid "Labels entered for the same file are applied to its parent Addressables entry."
+msgstr "같은 파일에 입력한 라벨들은 부모 Addressables 엔트리에 적용됩니다."
+
+msgid "Addressables group"
+msgstr "Addressables 그룹"
+
+msgid "Applied load key  {0}"
+msgstr "적용된 로드 키  {0}"
+
+msgid "Use the default group for new entries"
+msgstr "미지정 (등록 시 기본 그룹)"
+
+msgid "Keep current group ({0})"
+msgstr "현재 그룹 유지 ({0})"
+
+msgid "Save your resource metadata changes to JSON?"
+msgstr "리소스 메타데이터의 변경 내용을 JSON에 저장하시겠습니까?"
+
+msgid "Select a resource"
+msgstr "리소스 선택"
+
+msgid "Open metadata"
+msgstr "메타데이터 열기"
+
+msgid "Replace your unsaved changes with the selected JSON catalog?"
+msgstr "저장하지 않은 편집 내용을 선택한 JSON으로 교체하시겠습니까?"
+
+msgid "Replace"
+msgstr "교체"
+
+msgid "Cancel"
+msgstr "취소"
+
+msgid "Discard changes"
+msgstr "변경 사항 버리기"
+
+msgid "Save metadata"
+msgstr "메타데이터 저장"
+
+msgid "JSON saved · Files updated in Addressables: {0}"
+msgstr "JSON 저장 완료 · Addressables 적용 파일 {0}개"
+
+msgid "JSON saved"
+msgstr "JSON 저장 완료"
+
+msgid "Items to review in the Console: {0}"
+msgstr "콘솔에서 확인할 항목 {0}건"
+
+msgid "Saving the JSON catalog was canceled."
+msgstr "JSON 저장을 취소했습니다."
+
+msgid "OK"
+msgstr "확인"
+
+msgid "Select an asset you can edit in this project."
+msgstr "프로젝트에서 편집할 수 있는 에셋을 선택하세요."
+
+msgid "Choose a folder in Assets or in an editable embedded package."
+msgstr "Assets 또는 편집 가능한 임베디드 패키지의 폴더를 입력하세요."
+
+msgid "A folder cannot be moved into itself."
+msgstr "폴더를 자기 자신 안으로 이동할 수 없습니다."
+
+msgid "The file extension cannot be changed."
+msgstr "파일 확장자는 변경할 수 없습니다."
+
+msgid "An asset with the same name already exists at the destination."
+msgstr "대상 위치에 같은 이름의 에셋이 있습니다."
+
+msgid "Enter a valid file name for the asset and each folder."
+msgstr "폴더와 에셋 이름에는 유효한 파일 이름을 입력하세요."
+
+msgid "The Unity project folder could not be found."
+msgstr "Unity 프로젝트 폴더를 찾을 수 없습니다."
+
+msgid "The destination folder could not be created."
+msgstr "대상 폴더를 만들 수 없습니다."
+
+msgid "The selected source file could not be found."
+msgstr "선택한 원본 파일을 찾을 수 없습니다."
+
+msgid "Select the source file paired with the .meta file."
+msgstr ".meta와 짝을 이루는 원본 파일을 선택하세요."
+
+msgid "Several assets have identical contents. Use the project asset field to add the file you want."
+msgstr "내용이 같은 에셋이 여러 개입니다. 프로젝트 에셋에서 원하는 파일을 선택해 추가하세요."
+
+msgid "The import folder could not be created."
+msgstr "임포트 폴더를 만들 수 없습니다."
+
+msgid "A separate folder could not be created for the file with the same name."
+msgstr "동일한 이름의 파일을 가져올 폴더를 만들 수 없습니다."
+
+msgid "No loadable Unity resource was found."
+msgstr "로드할 Unity 리소스를 찾을 수 없습니다."
+
+msgid "The Unity Profiler could not determine the native memory size."
+msgstr "Unity Profiler에서 네이티브 메모리 크기를 확인할 수 없습니다."
+
+msgid "Play mode memory measurement failed for {0}. {1}"
+msgstr "{0}의 Play 모드 메모리 측정에 실패했습니다. {1}"
+
+msgid "Select a saved asset in the Project window."
+msgstr "프로젝트 창에서 저장된 에셋을 선택하세요."
+
+msgid "The project path for this object could not be found."
+msgstr "프로젝트에서 이 오브젝트의 에셋 경로를 찾을 수 없습니다."
+
+msgid "No persistent identifier is available for this asset."
+msgstr "저장하고 복원할 수 있는 에셋 식별자가 없습니다."
+
+msgid "Unity did not register this file as an asset."
+msgstr "Unity가 이 파일을 에셋으로 등록하지 않았습니다."
+
+msgid "Save the catalog with the .json extension."
+msgstr ".json 확장자로 저장하세요."
+
+msgid "Specify one Addressables group per asset file."
+msgstr "같은 에셋 파일의 Addressables 그룹을 하나로 지정하세요."
+
+msgid "The Addressables project settings could not be created."
+msgstr "Addressables 프로젝트 설정을 만들 수 없습니다."
+
+msgid "No editable Addressables group named “{0}” was found."
+msgstr "편집 가능한 Addressables 그룹을 찾을 수 없습니다. {0}"
+
+msgid "An editable Addressables group is required."
+msgstr "편집 가능한 Addressables 그룹이 필요합니다."
+
+msgid "Addressables could not register this asset."
+msgstr "Addressables가 이 에셋의 등록을 허용하지 않았습니다."
+
+msgid "This file has multiple addresses. Enter the same file address for each of its entries."
+msgstr "같은 파일에 여러 주소가 있습니다. 해당 항목의 파일 주소를 한 값으로 수정하세요."
+
+msgid "Square brackets are reserved for sub-asset keys. Enter only the parent address."
+msgstr "대괄호는 서브 에셋 키 전용입니다. 부모 주소만 입력하세요."
+
+msgid "The asset was not found. Only its metadata will be saved."
+msgstr "에셋을 찾을 수 없어 메타데이터만 저장합니다."
+
+msgid "Only project and package assets can be registered with Addressables."
+msgstr "프로젝트 또는 패키지의 에셋만 Addressables에 등록할 수 있습니다."
+
+msgid "This folder is reserved by Unity. The file will stay in place and only its metadata will be saved."
+msgstr "Unity 전용 폴더입니다. 파일 위치를 유지하고 메타데이터만 저장합니다."
+
+msgid "This Editor asset type cannot be registered with Addressables for a build."
+msgstr "빌드용 Addressables 에셋으로 등록할 수 없는 에디터 형식입니다."
+
+msgid "This scene is in the build scene list. Remove it from that list before managing it with Addressables."
+msgstr "빌드 씬 목록에서 사용 중입니다. Addressables로 관리하려면 해당 목록에서 먼저 제외하세요."
+
+msgid "The address could not be applied to {0}."
+msgstr "{0}에 주소를 적용하지 못했습니다."
+
+msgid "The label “{0}” could not be added to the Addressables label table."
+msgstr "Addressables 라벨 테이블에 {0} 라벨을 등록하지 못했습니다."
+
+msgid "The label “{0}” could not be applied."
+msgstr "{0} 라벨을 적용하지 못했습니다."
+
+msgid "A unique sub-asset name could not be determined."
+msgstr "고유한 서브 에셋 이름을 확인할 수 없습니다."
+
+msgid "Choose a JSON file with a resources array."
+msgstr "resources 배열이 있는 JSON 파일을 선택하세요."
+
+msgid "Entry {0} has an invalid asset GUID."
+msgstr "{0}번째 항목의 에셋 GUID가 올바르지 않습니다."
+
+msgid "The asset in entry {0} is already in the list."
+msgstr "{0}번째 항목과 같은 에셋이 이미 목록에 있습니다."
+
+msgid "Entry {0} has an invalid memory size."
+msgstr "{0}번째 항목의 메모리 크기가 올바르지 않습니다."
+
+msgid "The Addressables sync history is invalid."
+msgstr "Addressables 동기화 이력이 올바르지 않습니다."
+
+msgid "The file does not contain valid JSON."
+msgstr "파일에 올바른 JSON 데이터가 없습니다."
+
+msgid "The scene group tree is invalid."
+msgstr "씬 그룹 트리가 올바르지 않습니다."
+
+msgid "Scene / group paths"
+msgstr "씬 / 그룹 경로"
+
+msgid "Enter one path per line, for example MainMenu/UI/Cards. A resource may belong to more than one scene."
+msgstr "경로를 한 줄에 하나씩 입력하세요(예: MainMenu/UI/Cards). 리소스 하나를 여러 씬에 포함할 수 있습니다."
+
+msgid "Browse scene groups"
+msgstr "씬 그룹 보기"
+
+msgid "All groups"
+msgstr "모든 그룹"
+
+msgid "Enter a scene/group path with a name for every level."
+msgstr "씬과 각 그룹의 이름을 빠짐없이 입력하세요."
+
+msgid "Choose the project import folder"
+msgstr "프로젝트에 가져올 폴더 선택"
+
+msgid "CPU uses the native sizes of the asset and its dependencies. GPU is an estimate of their graphics allocations."
+msgstr "CPU 예산에는 에셋과 종속 에셋의 네이티브 메모리 크기를 사용합니다. GPU 값은 그래픽 메모리 할당량의 추정치입니다."
+
+msgid "Load memory has not been measured."
+msgstr "로드 시 메모리 사용량을 아직 측정하지 않았습니다."
+
+msgid "CPU budget {0} {2} · GPU estimate {1} {2} · {3}"
+msgstr "CPU 예산 {0} {2} · GPU 추정 {1} {2} · {3}"
+
+msgid "Save with Addressables sync enabled or move this asset into a Resources folder to load it at runtime."
+msgstr "런타임에서 로드하려면 Addressables 동기화를 켜고 저장하거나 이 에셋을 Resources 폴더로 옮기세요."
+
+msgid "Scene address"
+msgstr "씬 주소"
+
+msgid "Related scene metadata"
+msgstr "연관 씬 메타데이터"
+
+msgid "Add group"
+msgstr "그룹 추가"
+
+msgid "Group name"
+msgstr "그룹 이름"
+
+msgid "Group priority"
+msgstr "그룹 우선순위"
+
+msgid "Remove group"
+msgstr "그룹 삭제"
+
+msgid "Group"
+msgstr "그룹"
+
+msgid "Resource key"
+msgstr "리소스 키"
+
+msgid "Priority mode"
+msgstr "우선순위 방식"
+
+msgid "Static"
+msgstr "정적"
+
+msgid "Dynamic"
+msgstr "동적"
+
+msgid "Priority function"
+msgstr "우선순위 함수"
+
+msgid "New scene metadata"
+msgstr "새 씬 메타데이터"
+
+msgid "Create resource metadata"
+msgstr "리소스 메타데이터 만들기"
+
+msgid "Save changes to this scene metadata?"
+msgstr "이 씬의 메타데이터 변경 사항을 저장할까요?"
+
+msgid "Metadata saved"
+msgstr "메타데이터 저장 완료"
+
+msgid "Use the .resmeta, .resmetad, or .json extension."
+msgstr ".resmeta, .resmetad 또는 .json 확장자를 사용하세요."
+
+msgid "Enter a scene address."
+msgstr "씬 주소를 입력하세요."
+
+msgid "Enter a group name without path separators."
+msgstr "경로 구분자를 제외한 그룹 이름을 입력하세요."
+
+msgid "A group with this name already exists."
+msgstr "같은 이름의 그룹이 이미 있습니다."
+
+msgid "Each resource must belong to exactly one scene group."
+msgstr "각 리소스는 하나의 씬 그룹에 속해야 합니다."
+
+msgid "Enter a unique resource key for this scene."
+msgstr "씬에서 고유한 리소스 키를 입력하세요."
+
+msgid "Enter the registered priority function name."
+msgstr "등록할 우선순위 함수 이름을 입력하세요."
+
+msgid "This asset already belongs to the scene."
+msgstr "이 에셋은 이미 이 씬에 등록되어 있습니다."
+
+msgid "Enter the name registered with ResourceManager.RegisterPriorityFunction."
+msgstr "ResourceManager.RegisterPriorityFunction으로 등록한 이름을 입력하세요."
+
+msgid "Higher priorities load first and are evicted last."
+msgstr "숫자가 클수록 먼저 로드되고 메모리에서 나중에 해제됩니다."
+
+
+msgid "Owning group"
+msgstr "소속 그룹"
+
+
+msgid "Choose a scene to open as new metadata."
+msgstr "새 메타데이터로 열 씬을 선택하세요."
+
+msgid "Owning group for {0}"
+msgstr "{0}의 소속 그룹"
+
+msgid "Editing"
+msgstr "편집 중"
+
+msgid "Selected"
+msgstr "선택됨"
+
+msgid "No groups in this scene."
+msgstr "이 씬에는 아직 그룹이 없습니다."
+
+msgid "Unsaved metadata"
+msgstr "저장하지 않은 메타데이터"
+
+msgid "{0} (new metadata)"
+msgstr "{0} (새 메타데이터)"
+
+
+
+msgid "Open this scene as a new metadata file to edit it."
+msgstr "이 씬을 새 메타데이터 파일로 열어 편집합니다."
+
+msgid "Edit asset"
+msgstr "에셋 편집"
+
+msgid "Edit group"
+msgstr "그룹 편집"
+
+msgid "Edit scene"
+msgstr "씬 편집"
+
+msgid "Remove {0} from related scenes"
+msgstr "연관 씬에서 {0} 삭제"
+
+msgid "Resource Metadata Options"
+msgstr "리소스 메타데이터 옵션"
+
+msgid "Keyboard shortcuts"
+msgstr "단축키 설정"
+
+msgid "Change shortcut"
+msgstr "단축키 변경"
+
+msgid "Press shortcut…"
+msgstr "단축키 입력…"
+
+msgid "Press a key combination. Esc cancels."
+msgstr "새 키 조합을 누르세요. Esc를 누르면 취소합니다."
+
+msgid "Restore defaults"
+msgstr "기본값 복원"
+
+msgid "Save and Save As need different shortcuts."
+msgstr "저장과 다른 이름으로 저장에는 서로 다른 단축키를 지정하세요."
+
+msgid "Unassigned"
+msgstr "지정되지 않음"
