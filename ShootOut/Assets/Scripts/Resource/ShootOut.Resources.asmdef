@@ -1,0 +1,9 @@
+{
+  "name": "ShootOut.Resources",
+  "references": [
+    "ShootOut.Singleton",
+    "ResourceMetadataTool.Runtime",
+    "Unity.Addressables",
+    "Unity.ResourceManager"
+  ]
+}
