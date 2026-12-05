@@ -6,7 +6,7 @@ namespace ShootOut.MatchSetting
         where T : struct, IComparable<T>
     {
         private readonly int id;
-        private readonly string labelKey;
+        private readonly string labelKey; // Localization string table key
         private readonly EMatchSettingValueType valueType;
         private readonly T defaultValue;
         private readonly Func<T, bool> validator;
@@ -60,7 +60,7 @@ namespace ShootOut.MatchSetting
             return valueType;
         }
 
-        public object GetDefaultValue()
+        public T GetDefaultValue()
         {
             return defaultValue;
         }

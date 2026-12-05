@@ -2,7 +2,8 @@
 
 namespace ShootOut.MatchSetting
 {
-    // 방장 id 자료형을 ulong으로 가정하고 작성
+    // 임시 파일 (확정 아님)
+    // 방장 id 자료형을 ulong으로 가정
     public sealed class MatchSettingService
     {
         private readonly Func<ulong> getHostPlayerId;
@@ -19,6 +20,7 @@ namespace ShootOut.MatchSetting
             currentSetting = MatchSetting.CreateDefault();
         }
 
+        // readonly?
         public MatchSetting GetCurrentSetting()
         {
             return currentSetting;
@@ -97,3 +99,9 @@ namespace ShootOut.MatchSetting
         }
     }
 }
+/*
+방마다 현재 스냅샷 하나를 소유합니다.
+변경 요청이 오면 실제 방장인지, 로비인지, 현재 팀 인원과 외부 관전자 수가 변경을 허용하는지 확인합니다.
+성공하면 TrySetValue()가 반환한 스냅샷을 현재값으로 교체하고 변경 이벤트를 한 번 발행합니다.
+경기 시작 시에는 그 시점의 스냅샷을 경기 로직에 전달합니다.
+*/

@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 namespace ShootOut.Option
 {
-    /* 참고: 아직 많이 미완성, 구조 바뀔 예정 */
+    // 임시 파일 (확정 아님)
     public sealed class OptionManager
     {
         private readonly IOptionStorage storage;
