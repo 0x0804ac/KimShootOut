@@ -9,7 +9,7 @@ using UnityEngine;
 
 public sealed class SessionLobbyTutorial : MonoBehaviour
 {
-    private const int MaxPlayers = 10;
+    private const int MAX_PLAYERS = 10;
 
     private readonly List<ISessionInfo> rooms = new List<ISessionInfo>();
     private ISession currentSession;
@@ -35,7 +35,7 @@ public sealed class SessionLobbyTutorial : MonoBehaviour
 
             ready = true;
             status = "Signed in: " + AuthenticationService.Instance.PlayerId;
-            await QueryRoomsInternalAsync();
+            await queryRoomsInternalAsync();
         }
         catch (Exception ex)
         {
@@ -49,7 +49,7 @@ public sealed class SessionLobbyTutorial : MonoBehaviour
     }
 
     // All UI operations go through this method to prevent duplicate requests.
-    private async void Run(Func<Task> operation)
+    private async void run(Func<Task> operation)
     {
         if (!ready || busy)
             return;
@@ -70,34 +70,35 @@ public sealed class SessionLobbyTutorial : MonoBehaviour
         }
     }
 
-    private void CreateRoom()
+    private void createRoom()
     {
         if (currentSession != null)
             return;
 
-        Run(async () =>
-        {
-            var options = new SessionOptions
-            {
-                Name = string.IsNullOrWhiteSpace(roomName) ? "Untitled Room" : roomName.Trim(),
-                MaxPlayers = MaxPlayers,
-                IsPrivate = false,
-                IsLocked = false
-                // No WithRelayNetwork(): this demo creates only a lobby session.
-            };
-
-            var session = await MultiplayerService.Instance.CreateSessionAsync(options);
-            SetCurrentSession(session);
-            status = "Room created. Invite code: " + session.Code;
-        });
+        run(createSessionAsync);
     }
 
-    private void RefreshRooms()
+    private async Task createSessionAsync()
     {
-        Run(QueryRoomsInternalAsync);
+        var options = new SessionOptions
+        {
+            Name = string.IsNullOrWhiteSpace(roomName) ? "Untitled Room" : roomName.Trim(),
+            MaxPlayers = MAX_PLAYERS,
+            IsPrivate = false,
+            IsLocked = false
+        };
+        // No WithRelayNetwork(): this demo creates only a lobby session.
+        var session = await MultiplayerService.Instance.CreateSessionAsync(options);
+        setCurrentSession(session);
+        status = "Room created. Invite code: " + session.Code;
     }
 
-    private async Task QueryRoomsInternalAsync()
+    private void refreshRooms()
+    {
+        run(queryRoomsInternalAsync);
+    }
+
+    private async Task queryRoomsInternalAsync()
     {
         var query = new QuerySessionsOptions { Count = 25 };
         var results = await MultiplayerService.Instance.QuerySessionsAsync(query);
@@ -107,90 +108,98 @@ public sealed class SessionLobbyTutorial : MonoBehaviour
         status = "Found " + rooms.Count + " joinable public room(s).";
     }
 
-    private void JoinById(string sessionId)
+    private void joinById(string sessionId)
     {
         if (currentSession != null || string.IsNullOrWhiteSpace(sessionId))
             return;
 
-        Run(async () =>
+        run(joinSessionByIdAsync);
+
+        async Task joinSessionByIdAsync()
         {
             var session = await MultiplayerService.Instance.JoinSessionByIdAsync(sessionId);
-            SetCurrentSession(session);
+            setCurrentSession(session);
             status = "Joined room: " + session.Name;
-        });
+        }
     }
 
-    private void JoinByCode()
+    private void joinByCode()
     {
         if (currentSession != null || string.IsNullOrWhiteSpace(joinCode))
             return;
 
-        Run(async () =>
-        {
-            var session = await MultiplayerService.Instance.JoinSessionByCodeAsync(joinCode.Trim());
-            SetCurrentSession(session);
-            status = "Joined by code: " + session.Name;
-        });
+        run(joinSessionByCodeAsync);
     }
 
-    private void LeaveRoom()
+    private async Task joinSessionByCodeAsync()
+    {
+        var session = await MultiplayerService.Instance.JoinSessionByCodeAsync(joinCode.Trim());
+        setCurrentSession(session);
+        status = "Joined by code: " + session.Name;
+    }
+
+    private void leaveRoom()
     {
         if (currentSession == null)
             return;
 
-        Run(async () =>
-        {
-            ISession leaving = currentSession;
-            await leaving.LeaveAsync();
-            if (ReferenceEquals(currentSession, leaving))
-                SetCurrentSession(null);
-            status = "Left the room.";
-            await QueryRoomsInternalAsync();
-        });
+        run(leaveSessionAsync);
     }
 
-    private void DeleteRoom()
+    private async Task leaveSessionAsync()
+    {
+        ISession leaving = currentSession;
+        await leaving.LeaveAsync();
+        if (ReferenceEquals(currentSession, leaving))
+            setCurrentSession(null);
+        status = "Left the room.";
+        await queryRoomsInternalAsync();
+    }
+
+    private void deleteRoom()
     {
         if (currentSession == null || !currentSession.IsHost)
             return;
 
-        Run(async () =>
-        {
-            ISession deleting = currentSession;
-            await deleting.AsHost().DeleteAsync();
-            if (ReferenceEquals(currentSession, deleting))
-                SetCurrentSession(null);
-            status = "Deleted the room.";
-            await QueryRoomsInternalAsync();
-        });
+        run(deleteSessionAsync);
     }
 
-    private void SetCurrentSession(ISession session)
+    private async Task deleteSessionAsync()
+    {
+        ISession deleting = currentSession;
+        await deleting.AsHost().DeleteAsync();
+        if (ReferenceEquals(currentSession, deleting))
+            setCurrentSession(null);
+        status = "Deleted the room.";
+        await queryRoomsInternalAsync();
+    }
+
+    private void setCurrentSession(ISession session)
     {
         if (currentSession != null)
         {
-            currentSession.Changed -= OnSessionChanged;
-            currentSession.Deleted -= OnSessionDeleted;
+            currentSession.Changed -= onSessionChanged;
+            currentSession.Deleted -= onSessionDeleted;
         }
 
         currentSession = session;
 
         if (currentSession != null)
         {
-            currentSession.Changed += OnSessionChanged;
-            currentSession.Deleted += OnSessionDeleted;
+            currentSession.Changed += onSessionChanged;
+            currentSession.Deleted += onSessionDeleted;
         }
     }
 
-    private void OnSessionChanged()
+    private void onSessionChanged()
     {
         // Session properties such as PlayerCount are updated by the SDK.
         // OnGUI displays currentSession's latest values on its next repaint.
     }
 
-    private void OnSessionDeleted()
+    private void onSessionDeleted()
     {
-        SetCurrentSession(null);
+        setCurrentSession(null);
         status = "This room was deleted by the host.";
     }
 
@@ -198,7 +207,7 @@ public sealed class SessionLobbyTutorial : MonoBehaviour
     {
         // Unsubscribe when the scene object is destroyed.
         // Use the Leave button for an explicit backend leave request.
-        SetCurrentSession(null);
+        setCurrentSession(null);
     }
 
     // The built-in immediate-mode UI keeps this tutorial to one C# file.
@@ -222,19 +231,19 @@ public sealed class SessionLobbyTutorial : MonoBehaviour
 
             GUI.enabled = ready && !busy;
             if (GUILayout.Button("Create public room", GUILayout.Height(32f)))
-                CreateRoom();
+                createRoom();
 
             GUILayout.Space(12f);
             GUILayout.Label("Join with invite code");
             joinCode = GUILayout.TextField(joinCode, 40);
             GUI.enabled = ready && !busy && !string.IsNullOrWhiteSpace(joinCode);
             if (GUILayout.Button("Join by code", GUILayout.Height(32f)))
-                JoinByCode();
+                joinByCode();
 
             GUILayout.Space(12f);
             GUI.enabled = ready && !busy;
             if (GUILayout.Button("Refresh public rooms", GUILayout.Height(32f)))
-                RefreshRooms();
+                refreshRooms();
 
             GUI.enabled = true;
             GUILayout.Label("Available rooms: " + rooms.Count);
@@ -245,7 +254,7 @@ public sealed class SessionLobbyTutorial : MonoBehaviour
                 GUI.enabled = ready && !busy;
                 string roomId = info.Id;
                 if (GUILayout.Button("Join", GUILayout.Width(85f)))
-                    JoinById(roomId);
+                    joinById(roomId);
                 GUI.enabled = true;
                 GUILayout.EndHorizontal();
             }
@@ -261,11 +270,11 @@ public sealed class SessionLobbyTutorial : MonoBehaviour
 
             GUI.enabled = ready && !busy;
             if (GUILayout.Button("Leave room", GUILayout.Height(32f)))
-                LeaveRoom();
+                leaveRoom();
 
             GUI.enabled = ready && !busy && currentSession.IsHost;
             if (GUILayout.Button("Delete room (Host only)", GUILayout.Height(32f)))
-                DeleteRoom();
+                deleteRoom();
         }
 
         GUI.enabled = true;

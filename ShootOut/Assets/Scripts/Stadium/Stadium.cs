@@ -18,22 +18,22 @@ public class Stadium : MonoBehaviour
 
     public EResult Init()
     {
-        EResult result = MakeInstance();
+        EResult result = makeInstance();
 
-        return EResult.Success;
+        return EResult.SUCCESS;
     }
 
-    private EResult MakeInstance()
+    private EResult makeInstance()
     {
         if (instance != null && instance != this)
         {
             Destroy(gameObject);
-            return EResult.Failed;
+            return EResult.FAILED;
         }
 
         instance = this;
 
-        return EResult.Success;
+        return EResult.SUCCESS;
     }
 
     public static Stadium GetInstance()

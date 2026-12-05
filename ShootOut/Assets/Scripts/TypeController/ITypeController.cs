@@ -10,7 +10,7 @@ public class ITypeController
 
     public virtual EResult Update(PlayerController player, UserInputs.PlayerActions playerInputActions)
     {
-        return EResult.NotDefined;
+        return EResult.NOT_DEFINED;
     }
 
     public bool IsAimComfirmed()

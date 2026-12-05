@@ -11,7 +11,7 @@ public class NgoTestLauncher : MonoBehaviour
     [SerializeField]
     private ushort port = 7777;
 
-    private void StartNetwork(bool host)
+    private void startNetwork(bool host)
     {
         NetworkManager manager = NetworkManager.Singleton;
         UnityTransport transport = manager.GetComponent<UnityTransport>();
@@ -57,11 +57,11 @@ public class NgoTestLauncher : MonoBehaviour
         {
             if (GUILayout.Button("Start Host"))
             { 
-                StartNetwork(true);
+                startNetwork(true);
             }
             if (GUILayout.Button("Start Client"))
             {
-                StartNetwork(false);    
+                startNetwork(false);
             }
         }
         else

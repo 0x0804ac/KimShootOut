@@ -22,7 +22,7 @@ public class MouseController
 
     public void Init()
     {
-        screenRangeVar = WorldToScreenProjection();
+        screenRangeVar = worldToScreenProjection();
     }
 
     // Update is called once per frame
@@ -35,7 +35,7 @@ public class MouseController
 
         Vector2 mousePosition = Mouse.current.position.ReadValue();
 
-        Vector2 aimPosition = ClampToGoalPost(mousePosition, screenRangeVar);
+        Vector2 aimPosition = clampToGoalPost(mousePosition, screenRangeVar);
         lastAimPosition = aimPosition;
 
         if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
@@ -48,7 +48,7 @@ public class MouseController
         }
     }
 
-    private RangeVariable<Vector2> WorldToScreenProjection()
+    private RangeVariable<Vector2> worldToScreenProjection()
     {
         Vector3 center = goalPostCol.center;
         Vector3 halfSize = goalPostCol.size * 0.5f;
@@ -67,7 +67,7 @@ public class MouseController
         return screenRangeVar;
     }
 
-    private Vector2 ClampToGoalPost(Vector2 mousePosition, RangeVariable<Vector2> rangeVar)
+    private Vector2 clampToGoalPost(Vector2 mousePosition, RangeVariable<Vector2> rangeVar)
     {
         return new Vector2(
             Mathf.Clamp(mousePosition.x, rangeVar.min.x, rangeVar.max.x),

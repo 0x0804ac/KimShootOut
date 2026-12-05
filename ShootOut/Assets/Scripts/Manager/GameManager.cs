@@ -3,7 +3,7 @@ using UnityEngine;
 
 
 
-public class GameManager : Singleton<GameManager>
+public class GameManager : MonoBehaviour
 {   
     [SerializeField]
     private Stadium stadium;
@@ -13,7 +13,7 @@ public class GameManager : Singleton<GameManager>
 
     private void Awake()
     {
-        Result.Check(Init());
+        
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -26,21 +26,5 @@ public class GameManager : Singleton<GameManager>
     void Update()
     {
         
-    }
-
-    private GameManager() { }
-
-    public override EResult Init()
-    {
-        if(stadium == null || canvasUI == null)
-        {
-            return EResult.Failed;
-        }
-
-        Result.Check(MakeInstance());
-        Result.Check(stadium.Init());
-        Result.Check(canvasUI.Init());
-
-        return EResult.Success;
     }
 }

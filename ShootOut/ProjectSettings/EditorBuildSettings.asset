@@ -7,13 +7,21 @@ EditorBuildSettings:
   m_Scenes:
   - enabled: 1
     path: Assets/Scenes/MainMenu.unity
-    guid: 3e254b7c894cf9d438d55b6e057ed39f
-  - enabled: 1
+    guid: cd5216ffad972d343af6715e5cdec800
+  - enabled: 0
     path: Assets/Scenes/Practice Mode.unity
     guid: 5c10147e25343e64e91519057fa74718
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/NetworkTest.unity
     guid: 36cb8cb3f71ab094da17323f0427f354
+  - enabled: 1
+    path: Assets/Scenes/SinglePlay.unity
+    guid: e61344e3ff4a14143924e9e770c79275
+  - enabled: 1
+    path: Assets/Scenes/MultiPlay.unity
+    guid: 51c1f904061779b459fe4fada5108031
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: f02a9ea92b1581840871c287742856e5, type: 2}
+    com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: bfa28d09566ad554886c4399e9b31f82, type: 3}
   m_UseUCBPForAssetBundles: 0

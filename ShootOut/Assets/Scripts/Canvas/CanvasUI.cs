@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class CanvasUI : Singleton<CanvasUI>
+public class CanvasUI : MonoBehaviour
 {
     [SerializeField] 
     Image mouseCursor;
@@ -19,16 +19,6 @@ public class CanvasUI : Singleton<CanvasUI>
     void Update()
     {
         
-    }
-
-    public override EResult Init()
-    {
-        if (mouseCursor == null || chargeGuage == null)
-        {
-            return EResult.Failed;
-        }
-
-        return EResult.Success;
     }
 
     public Image GetMouseCursor()

@@ -36,7 +36,6 @@ public class PlayerController : MonoBehaviour
         Assert.IsTrue(mouseController != null);
         playerActions = userInputs.Player;
         typeController = new AttackerController();
-        // typeController = new DefenderController();
         mouseController.Init();
     }
 
@@ -59,13 +58,13 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        MovementUpdate();
-        TypeControllerUpdate();
-        TeamUpdate();
-        MouseControllerUpdate();
+        movementUpdate();
+        typeControllerUpdate();
+        teamUpdate();
+        mouseControllerUpdate();
     }
 
-    EResult MovementUpdate()
+    EResult movementUpdate()
     {
         Vector2 moveInput = playerActions.Move.ReadValue<Vector2>();
 
@@ -73,20 +72,20 @@ public class PlayerController : MonoBehaviour
 
         transform.position += moveDirection;
 
-        return EResult.Success;
+        return EResult.SUCCESS;
     }
 
-    EResult MouseControllerUpdate()
+    EResult mouseControllerUpdate()
     {
         if (!typeController.IsAimComfirmed())
         {
             mouseController.Update();
         }
 
-        return EResult.Success;
+        return EResult.SUCCESS;
     }
 
-    EResult TeamUpdate()
+    EResult teamUpdate()
     {
         if (userInputs.Player.V.WasPressedThisFrame())
         {
@@ -94,14 +93,14 @@ public class PlayerController : MonoBehaviour
             meshRenderer.sharedMaterial = materials[index];
         }
 
-        return EResult.Success;
+        return EResult.SUCCESS;
     }
 
-    EResult TypeControllerUpdate()
+    EResult typeControllerUpdate()
     {
         typeController.Update(this, playerActions);
 
-        return EResult.Success;
+        return EResult.SUCCESS;
     }
 
     public Vector2 GetLastAimPosition()

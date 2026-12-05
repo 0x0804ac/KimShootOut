@@ -82,12 +82,12 @@ public class NgoTestPlayer : NetworkBehaviour
         if (input != localInput)
         {
             localInput = input;
-            SubmitInputRpc(input);
+            submitInputRpc(input);
         }
 
         if (keyboard.spaceKey.wasPressedThisFrame)
         {
-            AddScoreRpc();
+            addScoreRpc();
         }
     }
 
@@ -104,13 +104,13 @@ public class NgoTestPlayer : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    private void SubmitInputRpc(Vector2 input)
+    private void submitInputRpc(Vector2 input)
     {
         serverInput = input;
     }
 
     [Rpc(SendTo.Server)]
-    private void AddScoreRpc()
+    private void addScoreRpc()
     {
         score.Value++;
     }

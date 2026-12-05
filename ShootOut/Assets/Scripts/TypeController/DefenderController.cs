@@ -22,6 +22,6 @@ public class DefenderController: ITypeController
             Debug.Log("Defense");
         }
 
-        return EResult.Success;
+        return EResult.SUCCESS;
     }
 }

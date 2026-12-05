@@ -29,17 +29,17 @@ public class AttackerController: ITypeController
 
     public override EResult Update(PlayerController player, UserInputs.PlayerActions playerInputActions)
     {
-        CheckAimComfirmed(playerInputActions);
+        checkAimComfirmed(playerInputActions);
 
         if (IsAimComfirmed())
         {
-            ShootAction(player, playerInputActions.Action);
+            shootAction(player, playerInputActions.Action);
         }
 
-        return EResult.Success;
+        return EResult.SUCCESS;
     }
 
-    private void ShootAction(PlayerController player, InputAction action)
+    private void shootAction(PlayerController player, InputAction action)
     {
         if (action.WasPerformedThisFrame())
         {
@@ -87,7 +87,7 @@ public class AttackerController: ITypeController
         chargeGuageImage.fillAmount = Mathf.Clamp01(power / powerRangeVar.max);
     }
 
-    private void CheckAimComfirmed(UserInputs.PlayerActions playerInputActions)
+    private void checkAimComfirmed(UserInputs.PlayerActions playerInputActions)
     {
         InputAction aimComfirm = playerInputActions.AimConfirm;
 
