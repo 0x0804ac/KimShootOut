@@ -1,53 +1,80 @@
-using System;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-
 using Utils;
 
 [RequireComponent(typeof(UIDocument))]
-public class MainMenuUI : MonoBehaviour
+public sealed class MainMenuUI : GameSystem
 {
+    private UIDocument document;
     private Button singlePlay;
     private Button multiPlay;
-    private Button option;
 
-    private List<IDisposable> disposables = new();
+    public override void Init(ResourceManager resources)
+    {
+        document = GetComponent<UIDocument>();
+        document.panelSettings = resources.GetResource<PanelSettings>("MenuPanel");
+        document.visualTreeAsset = resources.GetResource<VisualTreeAsset>("MenuLayout");
+        document.enabled = true;
+        if (isActiveAndEnabled)
+        {
+            BindButtons();
+        }
+    }
 
     private void OnEnable()
     {
-        init();
-        registerEvents();
+        if (document != null)
+        {
+            BindButtons();
+        }
+    }
+
+    private void BindButtons()
+    {
+        singlePlay = UI.FindElement<Button>("SinglePlay", document);
+        multiPlay = UI.FindElement<Button>("MultiPlay", document);
+        singlePlay.clicked += OpenSinglePlay;
+        multiPlay.clicked += OpenMultiPlay;
+    }
+
+    private static void OpenSinglePlay()
+    {
+        Scene.Load(new Scene.SceneData("SinglePlay"));
+    }
+
+    private static void OpenMultiPlay()
+    {
+        Scene.Load(new Scene.SceneData("MultiPlay"));
     }
 
     private void OnDisable()
     {
-        dispose();
+        UnbindButtons();
     }
 
-    private void init()
+    private void UnbindButtons()
     {
-        UIDocument document = GetComponent<UIDocument>();
-
-        singlePlay = UI.FindElement<Button>("SinglePlay", document);
-        multiPlay = UI.FindElement<Button>("MultiPlay", document);
-        option = UI.FindElement<Button>("Option", document);
-    }
-
-    private void registerEvents()
-    {
-        disposables.Add(new UI.ButtonBinding<Scene.SceneData>(singlePlay, Scene.Load, new Scene.SceneData("SinglePlay")));
-        disposables.Add(new UI.ButtonBinding<Scene.SceneData>(multiPlay, Scene.Load, new Scene.SceneData("MultiPlay")));
-    }
-
-    private void dispose()
-    {
-        foreach(var d in disposables)
+        if (singlePlay != null)
         {
-            d.Dispose();
+            singlePlay.clicked -= OpenSinglePlay;
+            singlePlay = null;
         }
-
-        disposables.Clear();
+        if (multiPlay != null)
+        {
+            multiPlay.clicked -= OpenMultiPlay;
+            multiPlay = null;
+        }
     }
 
+    public override void Shutdown()
+    {
+        UnbindButtons();
+        if (document != null)
+        {
+            document.enabled = false;
+            document.visualTreeAsset = null;
+            document.panelSettings = null;
+            document = null;
+        }
+    }
 }

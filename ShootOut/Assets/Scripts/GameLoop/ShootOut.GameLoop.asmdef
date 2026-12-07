@@ -1,0 +1,7 @@
+{
+    "name": "ShootOut.GameLoop",
+    "references": [
+        "ShootOut.Resources",
+        "ShootOut.Core"
+    ]
+}

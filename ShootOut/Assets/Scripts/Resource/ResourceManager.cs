@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using ResourceMetadataTool;
 using UnityEngine;
@@ -8,16 +9,19 @@ using UnityEngine.SceneManagement;
 
 using Object = UnityEngine.Object;
 
+
+
 public sealed class ResourceManager : Singleton<ResourceManager>
 {
     private readonly ResourcePriorities priorities = new ResourcePriorities();
     private ResourceMemoryCost? memoryLimits;
     private ResourceCatalogSession session;
+    private TextAsset activeMetadata;
 
     [UnityEngine.Scripting.Preserve]
     private ResourceManager() { }
 
-    private ResourceCatalogSession getCurrent()
+    private ResourceCatalogSession GetCurrent()
     {
         if (session == null)
         {
@@ -28,12 +32,12 @@ public sealed class ResourceManager : Singleton<ResourceManager>
 
     public string GetSceneAddress()
     {
-        return getCurrent().GetCatalog().GetSceneAddress();
+        return GetCurrent().GetCatalog().GetSceneAddress();
     }
 
     public IReadOnlyList<string> GetRelatedScenes()
     {
-        return getCurrent().GetCatalog().GetRelatedScenes();
+        return GetCurrent().GetCatalog().GetRelatedScenes();
     }
 
     public ResourceMemoryCost GetResidentMemory()
@@ -52,6 +56,42 @@ public sealed class ResourceManager : Singleton<ResourceManager>
         GetInstance().reset();
     }
 
+    /// <summary>Reuses the current session when its metadata asset is selected again.</summary>
+    public void UseCatalog(TextAsset metadata)
+    {
+        if (metadata != null && metadata == activeMetadata)
+        {
+            return;
+        }
+        Initialize(metadata);
+    }
+
+    public async Task UseCatalogAsync(TextAsset metadata, CancellationToken cancellation)
+    {
+        if (session != null && metadata != activeMetadata)
+        {
+            await session.GetCache().WaitForPendingLoadsAsync(cancellation);
+        }
+        cancellation.ThrowIfCancellationRequested();
+        UseCatalog(metadata);
+    }
+
+    public async Task ReleaseSceneGroupAsync(TextAsset metadata, string group)
+    {
+        if (session == null || metadata != activeMetadata)
+        {
+            return;
+        }
+
+        ResourceCatalogSession previous = session;
+        previous.GetGroups().Release(group);
+        await previous.GetCache().WaitForPendingLoadsAsync(CancellationToken.None);
+        if (session == previous && !previous.GetInUse())
+        {
+            SetSession(null);
+        }
+    }
+
     public void Initialize(TextAsset json)
     {
         if (json == null)
@@ -59,13 +99,14 @@ public sealed class ResourceManager : Singleton<ResourceManager>
             throw new ArgumentNullException(nameof(json));
         }
         Initialize(json.text);
+        activeMetadata = json;
     }
 
     public void Initialize(string json)
     {
         var catalog = ResourceCatalog.FromJson(json);
         ensureCanReplaceCatalog();
-        setSession(new ResourceCatalogSession(catalog, availableMemory, priorities));
+        SetSession(new ResourceCatalogSession(catalog, availableMemory, priorities));
     }
 
     public void LoadCatalogFile(string path)
@@ -97,23 +138,23 @@ public sealed class ResourceManager : Singleton<ResourceManager>
 
     public IReadOnlyList<string> GetGroupNames()
     {
-        return getCurrent().GetCatalog().GetGroupNames();
+        return GetCurrent().GetCatalog().GetGroupNames();
     }
 
     public int GetGroupPriority(string group)
     {
-        return getCurrent().GetCatalog().GroupPriority(group);
+        return GetCurrent().GetCatalog().GroupPriority(group);
     }
 
     public IReadOnlyList<Resource> GetGroupResources(string sceneGroup)
     {
-        return getCurrent().GetCatalog().Members(sceneGroup);
+        return GetCurrent().GetCatalog().Members(sceneGroup);
     }
 
     public IReadOnlyList<Resource> GetActiveSceneResources()
     {
         var scene = SceneManager.GetActiveScene();
-        return getCurrent().GetCatalog().MembersOfScene(scene.name, scene.path);
+        return GetCurrent().GetCatalog().MembersOfScene(scene.name, scene.path);
     }
 
     public void RegisterPriorityFunction(string name, Func<ResourcePriorityContext, int> function)
@@ -128,7 +169,7 @@ public sealed class ResourceManager : Singleton<ResourceManager>
 
     public int GetResourcePriority(string sceneGroup, string key)
     {
-        return getCurrent().GetResourcePriority(sceneGroup, key);
+        return GetCurrent().GetResourcePriority(sceneGroup, key);
     }
 
     public void SetMemoryLimits(ResourceMemoryCost budget)
@@ -147,7 +188,7 @@ public sealed class ResourceManager : Singleton<ResourceManager>
 
     public ResourceMemoryCost GetRequiredMemory(string sceneGroup, string key)
     {
-        return getCurrent().GetCatalog().RequiredMemory(sceneGroup, key);
+        return GetCurrent().GetCatalog().RequiredMemory(sceneGroup, key);
     }
 
     public Task<ResourceLease<T>> AcquireResourceAsync<T>(string key) where T : Object
@@ -158,7 +199,7 @@ public sealed class ResourceManager : Singleton<ResourceManager>
     /// <summary>Disposing the lease makes the asset eligible for eviction when no other owner is using it.</summary>
     public Task<ResourceLease<T>> AcquireResourceAsync<T>(string sceneGroup, string key) where T : Object
     {
-        return getCurrent().AcquireAsync<T>(sceneGroup, key);
+        return GetCurrent().AcquireAsync<T>(sceneGroup, key);
     }
 
     public static async void LoadGroupResource<T>(string groupLabelName) where T : Object
@@ -176,17 +217,17 @@ public sealed class ResourceManager : Singleton<ResourceManager>
 
     public Task LoadGroupResourceAsync<T>(string sceneGroup) where T : Object
     {
-        return getCurrent().GetGroups().LoadAsync<T>(sceneGroup);
+        return GetCurrent().GetGroups().LoadAsync<T>(sceneGroup);
     }
 
     public T GetResource<T>(string key) where T : Object
     {
-        return getCurrent().GetGroups().Get<T>(key);
+        return GetCurrent().GetGroups().Get<T>(key);
     }
 
     public T GetResource<T>(string groupLabelName, string address) where T : Object
     {
-        return getCurrent().GetGroups().Get<T>(groupLabelName, address);
+        return GetCurrent().GetGroups().Get<T>(groupLabelName, address);
     }
 
     public void ReleaseGroupResource(string groupLabelName)
@@ -212,16 +253,17 @@ public sealed class ResourceManager : Singleton<ResourceManager>
         }
     }
 
-    private void setSession(ResourceCatalogSession next)
+    private void SetSession(ResourceCatalogSession next)
     {
         var previous = session;
         session = next;
+        activeMetadata = null;
         previous?.Dispose();
     }
 
     private void reset()
     {
-        setSession(null);
+        SetSession(null);
         memoryLimits = null;
         priorities.Clear();
     }

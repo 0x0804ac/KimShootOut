@@ -1,12 +1,71 @@
 {
     "version": 0,
-    "scene": "MainMenu",
+    "scene": "Assets/Scenes/MainMenu.unity",
     "relatedScenes": [],
     "groups": [
         {
-            "name": "Group",
+            "name": "Menu",
             "priority": 0,
-            "resources": []
+            "resources": [
+                {
+                    "resource": {
+                        "guid": "e57f5bd6816fb4f478c022a19e60d767",
+                        "localFileId": 0
+                    },
+                    "key": "MenuLayout",
+                    "priorityMode": 0,
+                    "priority": 0,
+                    "priorityFunction": "",
+                    "memorySizeBytes": 520,
+                    "loadMemory": {
+                        "cpuBytes": 1035,
+                        "gpuBytes": 0
+                    },
+                    "hasLoadMemory": true,
+                    "measuredInPlayMode": false,
+                    "measuredAssetHash": "",
+                    "memoryUnit": "MB",
+                    "address": "",
+                    "label": "",
+                    "group": "",
+                    "loadKey": "MenuLayout",
+                    "assetPath": "Assets/UI/MainMenu/MainMenu.uxml",
+                    "assetName": "MainMenu",
+                    "assetType": "UnityEngine.UIElements.VisualTreeAsset",
+                    "fileExtension": ".uxml",
+                    "original_address": "Assets/UI/MainMenu/MainMenu.uxml",
+                    "originalFileName": "MainMenu.uxml"
+                },
+                {
+                    "resource": {
+                        "guid": "1fc9777e4ddbaa94488219adc1448c82",
+                        "localFileId": 0
+                    },
+                    "key": "MenuPanel",
+                    "priorityMode": 0,
+                    "priority": 0,
+                    "priorityFunction": "",
+                    "memorySizeBytes": 518,
+                    "loadMemory": {
+                        "cpuBytes": 1240972,
+                        "gpuBytes": 511231
+                    },
+                    "hasLoadMemory": true,
+                    "measuredInPlayMode": false,
+                    "measuredAssetHash": "",
+                    "memoryUnit": "MB",
+                    "address": "",
+                    "label": "",
+                    "group": "",
+                    "loadKey": "MenuPanel",
+                    "assetPath": "Assets/UI/MainMenu/MainMenuSettingPanel.asset",
+                    "assetName": "MainMenuSettingPanel",
+                    "assetType": "UnityEngine.UIElements.PanelSettings",
+                    "fileExtension": ".asset",
+                    "original_address": "Assets/UI/MainMenu/MainMenuSettingPanel.asset",
+                    "originalFileName": "MainMenuSettingPanel.asset"
+                }
+            ]
         }
     ],
     "addressableState": []

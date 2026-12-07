@@ -36,7 +36,15 @@
     flex-grow: 1;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
     background-color: rgb(194, 196, 200);
+}
+
+.stage-card__image {
+    width: 100%;
+    min-height: 0;
+    flex-basis: 0;
+    flex-grow: 1;
 }
 
 .stage-card__shade {

@@ -1,6 +1,6 @@
 {
   "name": "ResourceMetadataTool.Editor",
-  "references": ["ResourceMetadataTool.Runtime", "ShootOut.Utils", "Unity.Addressables.Editor", "Unity.Addressables", "Unity.ResourceManager"],
+  "references": ["ResourceMetadataTool.Runtime", "ShootOut.Core", "Unity.Addressables.Editor", "Unity.Addressables", "Unity.ResourceManager"],
   "includePlatforms": ["Editor"],
   "versionDefines": [
     {

@@ -114,8 +114,8 @@ Rigidbody:
     m_Bits: 0
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
+  m_UseGravity: 0
+  m_IsKinematic: 1
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
@@ -184,21 +184,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 181f2c86dfe5b9640bd4592dd48aaf66, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  typeController:
-    rid: -2
-  mouseController:
-    gameCamera: {fileID: 0}
-    canvasRect: {fileID: 0}
-    aimImage: {fileID: 0}
-    goalAimArea: {fileID: 0}
+  m_EditorClassIdentifier: ShootOut.Controller::PlayerController
   speed: 5
   meshRenderer: {fileID: 7738449323281422989}
   materials:
   - {fileID: 2100000, guid: 7870fa03431ab4c4e8f20d4f4a365688, type: 2}
   - {fileID: 2100000, guid: 10a2820d90c5f7945bf83f065b505eff, type: 2}
-  references:
-    version: 2
-    RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }

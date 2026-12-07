@@ -10,6 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 7547168111959762798}
   - component: {fileID: -3868034363399191589}
+  - component: {fileID: 7826045328714063291}
+  - component: {fileID: 7268417520438312604}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -43,4 +45,37 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0e0b7f36c6eb2d94098c4ae7505df69e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  m_EditorClassIdentifier: ShootOut.GameLoop::GameManager
+  sceneCatalog: {fileID: 0}
+  systems:
+  - {fileID: 7826045328714063291}
+--- !u!114 &7826045328714063291
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7887524634310935003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0465e13b67ef4cc5abfc10d424d249eb, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: ShootOut.Controller::Referee
+  stadium: {fileID: 0}
+  hud: {fileID: 0}
+  setup: {fileID: 7268417520438312604}
+  roster:
+    players: []
+--- !u!114 &7268417520438312604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7887524634310935003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bb814bb1609bba40ae9f3cf19169bd1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: ShootOut.Controller::SinglePlaySetup
+  localCamera: {fileID: 0}

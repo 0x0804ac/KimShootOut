@@ -1,0 +1,101 @@
+{
+    "version": 0,
+    "scene": "Assets/Scenes/SinglePlay.unity",
+    "relatedScenes": [],
+    "groups": [
+        {
+            "name": "StageCards",
+            "priority": 0,
+            "resources": [
+                {
+                    "resource": {
+                        "guid": "2b84e752d74866d4ea1c80645f57e07d",
+                        "localFileId": 0
+                    },
+                    "key": "Stage1",
+                    "priorityMode": 0,
+                    "priority": 0,
+                    "priorityFunction": "",
+                    "memorySizeBytes": 11036683,
+                    "loadMemory": {
+                        "cpuBytes": 11036683,
+                        "gpuBytes": 4729623
+                    },
+                    "hasLoadMemory": true,
+                    "measuredInPlayMode": false,
+                    "measuredAssetHash": "",
+                    "memoryUnit": "MB",
+                    "address": "",
+                    "label": "",
+                    "group": "",
+                    "loadKey": "Stage1",
+                    "assetPath": "Assets/Textures/hsin.jpg",
+                    "assetName": "hsin",
+                    "assetType": "UnityEngine.Texture2D",
+                    "fileExtension": ".jpg",
+                    "original_address": "Assets/Textures/hsin.jpg",
+                    "originalFileName": "hsin.jpg"
+                },
+                {
+                    "resource": {
+                        "guid": "36fd4ff04cd8790429f2649e0fe1b255",
+                        "localFileId": 0
+                    },
+                    "key": "Stage2",
+                    "priorityMode": 0,
+                    "priority": 0,
+                    "priorityFunction": "",
+                    "memorySizeBytes": 2797136,
+                    "loadMemory": {
+                        "cpuBytes": 2797136,
+                        "gpuBytes": 1398120
+                    },
+                    "hasLoadMemory": true,
+                    "measuredInPlayMode": false,
+                    "measuredAssetHash": "",
+                    "memoryUnit": "MB",
+                    "address": "",
+                    "label": "",
+                    "group": "",
+                    "loadKey": "Stage2",
+                    "assetPath": "Assets/Textures/hsin2.jpg",
+                    "assetName": "hsin2",
+                    "assetType": "UnityEngine.Texture2D",
+                    "fileExtension": ".jpg",
+                    "original_address": "Assets/Textures/hsin2.jpg",
+                    "originalFileName": "hsin2.jpg"
+                },
+                {
+                    "resource": {
+                        "guid": "75c85c80d7fda7949bb5c89fd437b941",
+                        "localFileId": 0
+                    },
+                    "key": "Stage3",
+                    "priorityMode": 0,
+                    "priority": 0,
+                    "priorityFunction": "",
+                    "memorySizeBytes": 2797136,
+                    "loadMemory": {
+                        "cpuBytes": 2797136,
+                        "gpuBytes": 1398120
+                    },
+                    "hasLoadMemory": true,
+                    "measuredInPlayMode": false,
+                    "measuredAssetHash": "",
+                    "memoryUnit": "MB",
+                    "address": "",
+                    "label": "",
+                    "group": "",
+                    "loadKey": "Stage3",
+                    "assetPath": "Assets/Textures/aemeath.jpg",
+                    "assetName": "aemeath",
+                    "assetType": "UnityEngine.Texture2D",
+                    "fileExtension": ".jpg",
+                    "original_address": "Assets/Textures/aemeath.jpg",
+                    "originalFileName": "aemeath.jpg"
+                }
+            ]
+        }
+    ],
+    "addressableState": []
+}

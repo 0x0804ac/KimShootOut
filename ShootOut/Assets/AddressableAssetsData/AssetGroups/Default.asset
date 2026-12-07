@@ -14,7 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
   m_GroupName: Default
   m_GUID: 0e7ca726f79417648876f3a5f3faf459
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 1fc9777e4ddbaa94488219adc1448c82
+    m_Address: MenuPanel
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e57f5bd6816fb4f478c022a19e60d767
+    m_Address: MenuLayout
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: f2152a687d91a984abdc1559fbf77870, type: 2}
   m_SchemaSet:

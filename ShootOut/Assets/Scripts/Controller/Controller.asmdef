@@ -1,0 +1,11 @@
+{
+    "name": "ShootOut.Controller",
+    "references": [
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "ShootOut.GameLoop",
+        "ShootOut.Resources",
+        "ShootOut.Core",
+        "ShootOut.Singleton"
+    ]
+}

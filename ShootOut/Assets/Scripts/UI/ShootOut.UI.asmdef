@@ -1,8 +1,11 @@
 {
-  "name": "ShootOut.UI",
-  "references": [
-	  "ShootOut.Utils",
-	  "Unity.Addressables",
-	  "Unity.ResourceManager"
-  ]
+    "name": "ShootOut.UI",
+    "references": [
+        "ShootOut.Core",
+        "ShootOut.Resources",
+        "ShootOut.Singleton",
+        "ShootOut.GameLoop",
+        "ResourceMetadataTool.Runtime",
+        "Unity.InputSystem"
+    ]
 }

@@ -123,3 +123,4 @@ ShootOut/ProjectSettings/EditorBuildSettings.asset
 /ShootOut/obj
 *.cache
 *.cache
+ShootOut/Assets/Tests/

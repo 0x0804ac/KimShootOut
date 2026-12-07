@@ -188,6 +188,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SinglePlayUI
   stageCount: 8
+  stageCardMetadata: {fileID: -175880946062507065, guid: 32c5bdcacadaa3a469a61205621def21, type: 3}
 --- !u!1 &626078299
 GameObject:
   m_ObjectHideFlags: 0

@@ -4,13 +4,13 @@
     <ui:VisualElement name="SinglePlayScreen" class="single-play-screen">
         <ui:VisualElement class="stage-panel">
             <ui:VisualElement name="StageViewport" picking-mode="Ignore" class="stage-viewport">
-                <ui:Instance template="StageCard" name="StageSlot4" picking-mode="Ignore" class="stage-slot stage-slot--buffer"/>
-                <ui:Instance template="StageCard" name="StageSlot3" picking-mode="Ignore" class="stage-slot stage-slot--buffer"/>
-                <ui:Instance template="StageCard" name="StageSlot2" picking-mode="Ignore" class="stage-slot stage-slot--buffer"/>
-                <ui:Instance template="StageCard" name="StageSlot1" picking-mode="Ignore" class="stage-slot stage-slot--preview">
+                <ui:Instance template="StageCard" name="StageSlot4" picking-mode="Position" class="stage-slot stage-slot--buffer"/>
+                <ui:Instance template="StageCard" name="StageSlot3" picking-mode="Position" class="stage-slot stage-slot--buffer"/>
+                <ui:Instance template="StageCard" name="StageSlot2" picking-mode="Position" class="stage-slot stage-slot--buffer"/>
+                <ui:Instance template="StageCard" name="StageSlot1" picking-mode="Position" class="stage-slot stage-slot--preview">
                     <AttributeOverrides element-name="CardTitle" text="카드 2"/>
                 </ui:Instance>
-                <ui:Instance template="StageCard" name="StageSlot0" picking-mode="Ignore" class="stage-slot"/>
+                <ui:Instance template="StageCard" name="StageSlot0" picking-mode="Position" class="stage-slot"/>
             </ui:VisualElement>
             <ui:VisualElement class="stage-navigation">
                 <ui:Button name="Previous" text="Previous" class="stage-button"/>

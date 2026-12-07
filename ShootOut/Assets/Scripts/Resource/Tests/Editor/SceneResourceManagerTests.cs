@@ -45,7 +45,8 @@ public sealed class SceneResourceManagerTests
                 }
                 string path = folder + "/Resources/" + id + ".resmeta";
                 ResourceCatalogFile.Save(catalog, path, false, new List<string>());
-                manager.Initialize(Resources.Load<TextAsset>(id));
+                TextAsset metadata = Resources.Load<TextAsset>(id);
+                manager.UseCatalog(metadata);
                 CollectionAssert.AreEqual(new[] { "Content/Scenes/Replay" }, manager.GetRelatedScenes());
                 CollectionAssert.AreEqual(new[] { "Players" }, manager.GetGroupNames());
                 Assert.AreEqual(2, manager.GetGroupResources(SCENE).Count);
@@ -62,6 +63,7 @@ public sealed class SceneResourceManagerTests
                 var acquire = manager.AcquireResourceAsync<TextAsset>("keeper");
                 yield return ResourceTestTasks.Wait(acquire);
                 lease = acquire.Result;
+                manager.UseCatalog(metadata);
                 Assert.AreEqual("keeper", lease.GetValue().text);
                 var replacement = ResourceCatalog.CreateScene("Next").ToJson();
                 Assert.Throws<InvalidOperationException>(replaceActiveCatalog);
@@ -69,6 +71,19 @@ public sealed class SceneResourceManagerTests
                 yield return ResourceTestTasks.Wait(manager.LoadGroupResourceAsync<TextAsset>(SCENE));
                 Assert.AreSame(lease.GetValue(), manager.GetResource<TextAsset>("keeper"));
                 Assert.AreEqual("ball", manager.GetResource<TextAsset>(SCENE, "ball").text);
+
+                yield return ResourceTestTasks.Wait(manager.ReleaseSceneGroupAsync(metadata, SCENE));
+                Assert.AreEqual("keeper", lease.GetValue().text);
+                Assert.Throws<InvalidOperationException>(readReleasedGroup);
+                lease.Dispose();
+                lease = null;
+                yield return ResourceTestTasks.Wait(manager.TrimUnusedAsync());
+                Assert.AreEqual(default(ResourceMemoryCost), manager.GetResidentMemory());
+
+                void readReleasedGroup()
+                {
+                    manager.GetResource<TextAsset>(SCENE, "ball");
+                }
 
                 void getUnknownPriority()
                 {

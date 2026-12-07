@@ -2,6 +2,47 @@
     "version": 0,
     "scene": "SinglePlay",
     "relatedScenes": [],
-    "groups": [],
+    "groups": [
+        {
+            "name": "asd",
+            "priority": 0,
+            "resources": [
+                {
+                    "resource": {
+                        "guid": "75c85c80d7fda7949bb5c89fd437b941",
+                        "localFileId": 0
+                    },
+                    "key": "aemeath",
+                    "priorityMode": 0,
+                    "priority": 0,
+                    "priorityFunction": "",
+                    "memorySizeBytes": 2840672,
+                    "loadMemory": {
+                        "cpuBytes": 2840672,
+                        "gpuBytes": 1398120
+                    },
+                    "hasLoadMemory": true,
+                    "measuredInPlayMode": false,
+                    "measuredAssetHash": "",
+                    "memoryUnit": "MB",
+                    "address": "",
+                    "label": "",
+                    "group": "",
+                    "loadKey": "Stage3",
+                    "assetPath": "Assets/Textures/aemeath.jpg",
+                    "assetName": "aemeath",
+                    "assetType": "UnityEngine.Texture2D",
+                    "fileExtension": ".jpg",
+                    "original_address": "D:\\KimShootOut\\ShootOut\\Assets\\Textures\\aemeath.jpg",
+                    "originalFileName": "aemeath.jpg"
+                }
+            ]
+        },
+        {
+            "name": "Group",
+            "priority": 0,
+            "resources": []
+        }
+    ],
     "addressableState": []
 }

@@ -18,20 +18,20 @@ internal sealed class LoadedResource : IDisposable
         return asset;
     }
 
-    private void setAsset(Object value)
+    private void SetAsset(Object value)
     {
         asset = value;
     }
 
     internal LoadedResource(Object asset, Action release = null)
     {
-        setAsset(asset);
+        SetAsset(asset);
         this.release = release;
     }
 
     public void Dispose()
     {
-        setAsset(null);
+        SetAsset(null);
         var action = release;
         release = null;
         action?.Invoke();
@@ -62,7 +62,7 @@ internal sealed class ResourceCache : IDisposable
         return resident;
     }
 
-    private void setResident(ResourceMemoryCost value)
+    private void SetResident(ResourceMemoryCost value)
     {
         resident = value;
     }
@@ -70,6 +70,12 @@ internal sealed class ResourceCache : IDisposable
     internal bool GetBusy()
     {
         return gate.CurrentCount == 0 || recency.Any(isPinned);
+    }
+
+    internal async Task WaitForPendingLoadsAsync(CancellationToken cancellation)
+    {
+        await gate.WaitAsync(cancellation);
+        gate.Release();
     }
 
     private static bool isPinned(Entry entry)
@@ -98,7 +104,9 @@ internal sealed class ResourceCache : IDisposable
         {
             ensureActive();
             if (!byAsset.TryGetValue(row.resource, out var node))
+            {
                 node = await loadEntryAsync(row, type);
+            }
             if (node.Value.loaded.GetAsset() is not T || !type.IsInstanceOfType(node.Value.loaded.GetAsset()))
             {
                 throw new InvalidCastException(row.GetRuntimeKey());
@@ -122,19 +130,28 @@ internal sealed class ResourceCache : IDisposable
 
     private async Task<LinkedListNode<Entry>> loadEntryAsync(Resource row, Type type)
     {
-        if (string.IsNullOrEmpty(row.GetRuntimeKey())) throw new InvalidOperationException("No runtime load key for " + row.assetPath);
-        if (!row.hasLoadMemory) throw new InvalidOperationException("Missing load memory estimate for " + row.GetRuntimeKey());
+        if (string.IsNullOrEmpty(row.GetRuntimeKey()))
+        {
+            throw new InvalidOperationException("No runtime load key for " + row.assetPath);
+        }
+        if (!row.hasLoadMemory)
+        {
+            throw new InvalidOperationException("Missing load memory estimate for " + row.GetRuntimeKey());
+        }
         await makeRoomAsync(row.loadMemory);
         ensureActive();
         var loaded = await load(row, type);
         try
         {
             ensureActive();
-            if (loaded?.GetAsset() == null || !type.IsInstanceOfType(loaded.GetAsset())) throw new InvalidCastException(row.GetRuntimeKey());
+            if (loaded?.GetAsset() == null || !type.IsInstanceOfType(loaded.GetAsset()))
+            {
+                throw new InvalidCastException(row.GetRuntimeKey());
+            }
             var total = resident.Add(row.loadMemory);
             var node = recency.AddLast(new Entry { row = row, loaded = loaded });
             byAsset.Add(row.resource, node);
-            setResident(total);
+            SetResident(total);
             return node;
         }
         catch { loaded?.Dispose(); throw; }
@@ -146,7 +163,10 @@ internal sealed class ResourceCache : IDisposable
         while (!cost.Fits(free))
         {
             var victims = chooseVictims(cost.RemainingAfter(free));
-            foreach (var victim in victims) evict(victim);
+            foreach (var victim in victims)
+            {
+                evict(victim);
+            }
             // Shared bundles, scene references and the driver can delay real reclamation.
             await collect();
             ensureActive();
@@ -167,7 +187,10 @@ internal sealed class ResourceCache : IDisposable
             var node = byAsset[entry.row.resource];
             victims.Add(node);
             deficit = deficit.RemainingAfter(node.Value.row.loadMemory);
-            if (deficit.Equals(default)) return victims;
+            if (deficit.Equals(default))
+            {
+                return victims;
+            }
         }
         throw new InsufficientMemoryException("Insufficient CPU or GPU memory for this resource.");
     }
@@ -185,7 +208,7 @@ internal sealed class ResourceCache : IDisposable
         var entry = node.Value;
         recency.Remove(node);
         byAsset.Remove(entry.row.resource);
-        setResident(resident.RemainingAfter(entry.row.loadMemory));
+        SetResident(resident.RemainingAfter(entry.row.loadMemory));
         entry.loaded.Dispose();
     }
 
@@ -196,20 +219,32 @@ internal sealed class ResourceCache : IDisposable
         {
             ensureActive();
             var idle = (from node in byAsset.Values where node.Value.pins == 0 select node).ToArray();
-            foreach (var node in idle) evict(node);
-            if (idle.Length > 0) await collect();
+            foreach (var node in idle)
+            {
+                evict(node);
+            }
+            if (idle.Length > 0)
+            {
+                await collect();
+            }
         }
         finally { gate.Release(); }
     }
 
     private void ensureActive()
     {
-        if (disposed) throw new ObjectDisposedException(nameof(ResourceCache));
+        if (disposed)
+        {
+            throw new ObjectDisposedException(nameof(ResourceCache));
+        }
     }
 
     public void Dispose()
     {
         disposed = true;
-        while (recency.First != null) evict(recency.First);
+        while (recency.First != null)
+        {
+            evict(recency.First);
+        }
     }
 }

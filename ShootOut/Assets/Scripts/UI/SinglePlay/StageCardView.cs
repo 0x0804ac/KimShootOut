@@ -1,63 +1,56 @@
 using System;
 using UnityEngine;
-using UnityEngine.AddressableAssets;
-using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UIElements;
 
 [Serializable]
-internal sealed class StageCardView
+internal sealed class StageCardView : IDisposable
 {
-    // Translation is relative to the card's own size, so resizing the panel preserves the stack.
-
-    [SerializeField]
     private const float PREVIEW_HEIGHT = 19f;
-    [SerializeField]
     private const float PREVIEW_SCALE = 0.78f;
-
-    [SerializeField]
     private const float PREVIEW_X = 69f;
-    [SerializeField]
     private const float OUTSIDE_X = 175f;
     private const float HIDDEN_DISTANCE = 1.5f;
 
     private readonly VisualElement root;
-    private readonly VisualElement shade;
     private readonly Label title;
-    private Image image;
-    
-   
+    private readonly Image image;
+    private readonly Action<int> clickCard;
     private int index = -1;
 
-    internal StageCardView(TemplateContainer slot)
+    internal StageCardView(TemplateContainer slot, Action<int> clickCard)
     {
         root = slot;
-        shade = slot.Q<VisualElement>("CardShade");
         title = slot.Q<Label>("CardTitle");
         image = slot.Q<Image>("Image");
+        this.clickCard = clickCard;
+        root.RegisterCallback<ClickEvent>(onClick);
     }
 
-    private async void setImage(int stageIndex)
+    private void onClick(ClickEvent evt)
     {
-        int i = Mathf.Clamp(stageIndex, 1, 3);
-        string address = $"Stage{i}";
-        var handle = Addressables.LoadAssetAsync<Texture2D>(address);
-        Texture2D tex = await handle.Task;
-
-        if (handle.Status == AsyncOperationStatus.Succeeded)
+        if (evt.button == 0 && index >= 0)
         {
-            image.image = tex;
+            clickCard(index);
         }
     }
 
-    internal void Bind(int stageIndex)
+    internal void Bind(int stageIndex, Texture2D texture)
     {
-        if (index != stageIndex && stageIndex >= 0)
+        if (index != stageIndex)
         {
-            setImage(stageIndex);
-            title.text = $"카드 {stageIndex + 1}";
+            index = stageIndex;
+            title.text = index >= 0 ? $"카드 {index + 1}" : string.Empty;
         }
+        if (image != null)
+        {
+            image.image = texture;
+        }
+    }
 
-        index = stageIndex;
+    public void Dispose()
+    {
+        root.UnregisterCallback<ClickEvent>(onClick);
+        Bind(-1, null);
     }
 
     internal void BringToFront()
@@ -87,7 +80,9 @@ internal sealed class StageCardView
         root.style.scale = new Scale(new Vector3(scale, scale, 1f));
         root.style.opacity = 1f - outsideProgress;
 
-        // shade.style.opacity = depth;
-        image.style.opacity = Mathf.Clamp(1f - depth, 0.5f, 1f);
+        if (image != null)
+        {
+            image.style.opacity = Mathf.Clamp(1f - depth, 0.5f, 1f);
+        }
     }
 }

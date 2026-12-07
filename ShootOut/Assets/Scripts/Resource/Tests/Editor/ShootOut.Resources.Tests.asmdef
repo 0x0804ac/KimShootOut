@@ -2,7 +2,7 @@
   "name": "ShootOut.Resources.Tests",
   "references": [
     "ShootOut.Resources",
-    "ShootOut.Singleton",
+    "ShootOut.Core",
     "ResourceMetadataTool.Runtime",
     "ResourceMetadataTool.Editor",
     "Unity.Addressables.Editor",

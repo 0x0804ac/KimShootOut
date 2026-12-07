@@ -25,15 +25,6 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "Aim",
-                    "type": "Value",
-                    "id": "2e964c26-d6b4-4088-ab62-62033280082c",
-                    "expectedControlType": "Vector2",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": true
-                },
-                {
                     "name": "V",
                     "type": "Button",
                     "id": "afc59ef7-0cbd-4e61-9212-d704661d4d84",
@@ -50,6 +41,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false
+                },
+                {
+                    "name": "Aim",
+                    "type": "Value",
+                    "id": "e25eec7c-2c0e-4f51-a976-3dca1652e105",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
                 }
             ],
             "bindings": [
@@ -121,17 +121,6 @@
                 },
                 {
                     "name": "",
-                    "id": "6f0691b3-5263-4b8d-ada0-95b6433064da",
-                    "path": "<Mouse>/position",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Aim",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "694ceb5b-e530-49fb-a794-5070e1d3b72e",
                     "path": "<Keyboard>/v",
                     "interactions": "",
@@ -149,6 +138,65 @@
                     "processors": "",
                     "groups": "",
                     "action": "Aim Confirm",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ed87409c-ee0c-4f40-981d-8b818bdea365",
+                    "path": "<Mouse>/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Aim",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        },
+        {
+            "name": "Pointer",
+            "id": "30ff52ca-69a1-43e8-a77e-a6fa64b5b820",
+            "actions": [
+                {
+                    "name": "Position",
+                    "type": "Value",
+                    "id": "26f6ce69-cb06-41ea-b565-36e6ccaa49ce",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
+                    "name": "Delta",
+                    "type": "Value",
+                    "id": "4e18e8fb-992f-496c-9a0a-2c73d3aecb07",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "62ada8f6-5560-4a01-ba6c-43a8c4159002",
+                    "path": "<Mouse>/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Position",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3eb341bb-68d6-414d-b999-c87b5ffd3b89",
+                    "path": "<Mouse>/delta",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Delta",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
