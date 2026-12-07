@@ -116,6 +116,8 @@ ShootOut/UserSettings
 ShootOut/UserSettings/*
 ShootOut/obj
 ShootOut/obj/*
+ShootOut/Assets/Test
+ShootOut/Assets/Test/*
 
 ShootOut/ProjectSettings/EditorBuildSettings.asset
 /ShootOut/obj
