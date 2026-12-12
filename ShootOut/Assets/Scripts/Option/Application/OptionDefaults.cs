@@ -4,34 +4,25 @@ namespace ShootOut.Option
 {
     public static class OptionDefaults
     {
-        public const string DEFAULT_LOCALE_CODE = "ko";
-
-        public static OptionData Create()
+        public static Option DefaultOption()
         {
-            return new OptionData(
-                DefaultLanguageOption(),
-                DefaultVideoOption(),
-                DefaultAudioOption(),
-                DefaultControlOption(),
-                DefaultAccessibilityOption());
+            return new Option
+            {
+                languageOption = DefaultLanguageOption(),
+                videoOption = DefaultVideoOption(),
+                audioOption = DefaultAudioOption(),
+                controlOption = DefaultControlOption(),
+            };
         }
 
         public static LanguageOption DefaultLanguageOption()
         {
-            return new LanguageOption(DEFAULT_LOCALE_CODE);
+            return new LanguageOption();
         }
 
         public static VideoOption DefaultVideoOption()
         {
-            Resolution current = Screen.currentResolution;
-
-            return new VideoOption(
-                FullScreenMode.FullScreenWindow,
-                new ResolutionOption(
-                    current.width,
-                    current.height,
-                    current.refreshRateRatio.numerator,
-                    current.refreshRateRatio.denominator));
+            return new VideoOption();
         }
 
         public static AudioOption DefaultAudioOption()
@@ -44,9 +35,44 @@ namespace ShootOut.Option
             return new ControlOption();
         }
 
-        public static AccessibilityOption DefaultAccessibilityOption()
+        public static Option InvalidOption()
         {
-            return new AccessibilityOption(new ShakeOption());
+            return new Option
+            {
+                languageOption = InvalidLanguageOption(),
+                videoOption = InvalidVideoOption(),
+                audioOption = InvalidAudioOption(),
+                controlOption = InvalidControlOption(),
+            };
+        }
+
+        public static LanguageOption InvalidLanguageOption()
+        {
+            return new LanguageOption(string.Empty);
+        }
+
+        public static VideoOption InvalidVideoOption()
+        {
+            return new VideoOption
+            {
+                screenMode = (FullScreenMode)(-1),
+                width = 0,
+                height = 0
+            };
+        }
+
+        public static AudioOption InvalidAudioOption()
+        {
+            return new AudioOption
+            {
+                musicVolumePercent = -1,
+                sfxVolumePercent = -1
+            };
+        }
+
+        public static ControlOption InvalidControlOption()
+        {
+            return new ControlOption("a");
         }
     }
 }
