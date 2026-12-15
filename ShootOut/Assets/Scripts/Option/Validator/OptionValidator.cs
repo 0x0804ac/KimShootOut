@@ -60,35 +60,6 @@
             */
         }
 
-        public bool IsValidOption(IOption option)
-        {
-            if (option == null)
-            {
-                return false;
-            }
-
-            if (option is LanguageOption languageOption)
-            {
-                return IsValidLanguageOption(languageOption);
-            }
-            else if (option is VideoOption videoOption)
-            {
-                return IsValidVideoOption(videoOption);
-            }
-            else if (option is AudioOption audioOption)
-            {
-                return IsValidAudioOption(audioOption);
-            }
-            else if (option is ControlOption controlOption)
-            {
-                return IsValidControlOption(controlOption);
-            }
-            else
-            {
-                return false;
-            }
-        }
-
         public bool IsValidLanguageOption(LanguageOption option)
         {
             return languageOptionValidator.IsValid(option);
@@ -107,6 +78,57 @@
         public bool IsValidControlOption(ControlOption option)
         {
             return controlOptionValidator.IsValid(option);
+        }
+
+        public Option RepairOption(Option option)
+        {
+            if (option == null)
+            {
+                return OptionDefaults.DefaultOption();
+            }
+
+            RepairLanguageOption(option);
+            RepairVideoOption(option);
+            RepairAudioOption(option);
+            RepairControlOption(option);
+
+            return option;
+        }
+
+        public Option RepairLanguageOption(Option option)
+        {
+            option.languageOption = option.languageOption == null ?
+                OptionDefaults.DefaultLanguageOption() :
+                languageOptionValidator.Repair(option.languageOption);
+
+            return option;
+        }
+
+        public Option RepairVideoOption(Option option)
+        {
+            option.videoOption = option.videoOption == null ?
+                OptionDefaults.DefaultVideoOption() :
+                videoOptionValidator.Repair(option.videoOption);
+
+            return option;
+        }
+
+        public Option RepairAudioOption(Option option)
+        {
+            option.audioOption = option.audioOption == null ?
+                OptionDefaults.DefaultAudioOption() :
+                audioOptionValidator.Repair(option.audioOption);
+
+            return option;
+        }
+
+        public Option RepairControlOption(Option option)
+        {
+            option.controlOption = option.controlOption == null ?
+                OptionDefaults.DefaultControlOption() :
+                controlOptionValidator.Repair(option.controlOption);
+
+            return option;
         }
     }
 }

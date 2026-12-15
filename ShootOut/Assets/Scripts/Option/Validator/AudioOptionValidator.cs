@@ -15,21 +15,18 @@
 
         public AudioOption Repair(AudioOption option)
         {
-            if (!IsValid(option))
+            if (option == null)
             {
-                if (option == null)
-                {
-                    return OptionDefaults.DefaultAudioOption();
-                }
+                return OptionDefaults.DefaultAudioOption();
+            }
 
-                if (!IsValidVolume(option.musicVolumePercent))
-                {
-                    option.musicVolumePercent = AudioOption.MAX_VOLUME_PERCENT;
-                }
-                if (!IsValidVolume(option.sfxVolumePercent))
-                {
-                    option.sfxVolumePercent = AudioOption.MAX_VOLUME_PERCENT;
-                }
+            if (!IsValidVolume(option.musicVolumePercent))
+            {
+                option.musicVolumePercent = AudioOption.MAX_VOLUME_PERCENT;
+            }
+            if (!IsValidVolume(option.sfxVolumePercent))
+            {
+                option.sfxVolumePercent = AudioOption.MAX_VOLUME_PERCENT;
             }
 
             return option;

@@ -1,6 +1,4 @@
-using System;
-using System.Collections.Generic;
-using Newtonsoft.Json.Linq;
+﻿using System;
 using UnityEngine.InputSystem;
 
 namespace ShootOut.Option
@@ -14,12 +12,12 @@ namespace ShootOut.Option
         {
             if (validator == null)
             {
-                throw new System.ArgumentNullException(nameof(validator));
+                throw new ArgumentNullException(nameof(validator));
             }
 
             if (inputActions == null)
             {
-                throw new System.ArgumentNullException(nameof(inputActions));
+                throw new ArgumentNullException(nameof(inputActions));
             }
 
             this.validator = validator;
@@ -30,54 +28,38 @@ namespace ShootOut.Option
         {
             changed = false;
 
-            if (!validator.IsValid(option))
+            if (!validator.TryGetOverrides(option, out var overrides))
             {
                 return false;
             }
 
-            // A missing ID in the saved snapshot restores the binding's defaults.
-            Dictionary<Guid, InputBinding> overrides = new();
-            if (option.bindingOverridesJson.Length > 0)
-            {
-                var bindings = (JArray)JObject.Parse(option.bindingOverridesJson)["bindings"];
-                foreach (JObject entry in bindings)
-                {
-                    Guid id = Guid.Parse((string)entry["id"]);
-                    overrides.Add(id, new InputBinding
-                    {
-                        overridePath = readOverride(entry, "path"),
-                        overrideInteractions = readOverride(entry, "interactions"),
-                        overrideProcessors = readOverride(entry, "processors")
-                    });
-                }
-            }
-
-            foreach (var map in inputActions.actionMaps)
+            foreach (InputActionMap map in inputActions.actionMaps)
             {
                 var bindings = map.bindings;
+
                 for (int i = 0; i < bindings.Count; i++)
                 {
                     InputBinding current = bindings[i];
-                    overrides.TryGetValue(current.id, out InputBinding desired);
-                    if (current.overridePath == desired.overridePath &&
-                        current.overrideInteractions == desired.overrideInteractions &&
-                        current.overrideProcessors == desired.overrideProcessors)
+
+                    overrides.TryGetValue(current.id, out string path);
+
+                    if (current.overridePath == path &&
+                        current.overrideInteractions == null &&
+                        current.overrideProcessors == null)
                     {
                         continue;
                     }
 
-                    map.ApplyBindingOverride(i, desired);
+                    map.ApplyBindingOverride(i, new InputBinding
+                    {
+                        overridePath = path
+                    });
+
                     changed = true;
                 }
             }
 
             return true;
-        }
-
-        private static string readOverride(JObject entry, string property)
-        {
-            string value = (string)entry[property];
-            return value == ControlOptionValidator.NULL ? null : value;
         }
     }
 }

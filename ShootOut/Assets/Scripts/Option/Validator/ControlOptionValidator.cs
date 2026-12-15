@@ -7,10 +7,87 @@ namespace ShootOut.Option
 {
     public sealed class ControlOptionValidator : IOptionValidator<ControlOption>
     {
-        public const string NULL = "null";
+        private const string NULL = "null";
+        private const string BINDINGS = "bindings";
+        private const string ID = "id";
+        private const string ACTION = "action";
+        private const string PATH = "path";
+        private const string GUID_FORMAT = "D";
+
+        private static readonly JsonLoadSettings sJsonLoadSettings = new()
+        {
+            DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Ignore
+        };
 
         public bool IsValid(ControlOption option)
         {
+            return TryGetOverrides(option, out _);
+        }
+
+        public ControlOption Repair(ControlOption option)
+        {
+            if (option == null)
+            {
+                return OptionDefaults.DefaultControlOption();
+            }
+
+            string json = option.bindingOverridesJson;
+            if (json == string.Empty)
+            {
+                return option;
+            }
+
+            if (json == null ||
+                !tryReadBindings(json, out JArray bindings) ||
+                bindings.Count == 0)
+            {
+                option.bindingOverridesJson = string.Empty;
+                return option;
+            }
+
+            JArray repairedBindings = new();
+            HashSet<Guid> bindingIds = new(bindings.Count);
+
+            foreach (JToken item in bindings)
+            {
+                if (!tryGetBinding(
+                        item, out Guid id, out string action, out string path) ||
+                    !bindingIds.Add(id))
+                {
+                    continue;
+                }
+
+                JObject binding = new()
+                {
+                    [ID] = id.ToString(GUID_FORMAT),
+                    [ACTION] = action,
+                    [PATH] = path
+                };
+
+                repairedBindings.Add(binding);
+            }
+
+            if (repairedBindings.Count == 0)
+            {
+                option.bindingOverridesJson = string.Empty;
+                return option;
+            }
+
+            JObject root = new()
+            {
+                [BINDINGS] = repairedBindings
+            };
+
+            option.bindingOverridesJson = root.ToString(Formatting.None);
+            return option;
+        }
+
+        internal bool TryGetOverrides(
+            ControlOption option,
+            out Dictionary<Guid, string> overrides)
+        {
+            overrides = null;
+
             if (option == null)
             {
                 return false;
@@ -21,81 +98,73 @@ namespace ShootOut.Option
             {
                 return false;
             }
-
             if (json == string.Empty)
             {
-                return true; // 빈 json: 덮어쓸 값 없으므로 모두 기본값으로 실행
+                overrides = new();
+                return true;
             }
 
-            JObject root;
-            try
+            if (!tryReadBindings(json, out JArray bindings))
             {
-                root = JObject.Parse(json, new JsonLoadSettings
-                {
-                    // 항목 중복을 허용하지 않음
-                    DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error
-                });
-            }
-            catch (JsonReaderException)
-            {
-                // 항목 중복을 포함한 오류 발생
                 return false;
             }
 
-            if (root["bindings"] is not JArray bindings)
-            {
-                // "bindings": [] 형식이 아닐 경우
-                return false;
-            }
-
-            HashSet<Guid> bindingIds = new();
+            Dictionary<Guid, string> result = new(bindings.Count);
 
             foreach (JToken item in bindings)
             {
-                if (item is not JObject binding)
+                if (!tryGetBinding(item, out Guid id, out _, out string path) ||
+                    !result.TryAdd(id, path))
                 {
                     return false;
-                }
-
-                if (!tryGetString(binding, "id", out string id) ||
-                    !Guid.TryParseExact(id, "D", out Guid bindingId) ||
-                    bindingId == Guid.Empty ||
-                    !bindingIds.Add(bindingId))
-                {
-                    return false;
-                }
-
-                if (!tryGetString(binding, "action", out _) ||
-                    !tryGetString(binding, "path", out string path) ||
-                    !tryGetString(binding, "interactions", out string interactions) ||
-                    !tryGetString(binding, "processors", out string processors))
-                {
-                    return false;
-                }
-
-                // 설치된 Input System은 재지정하지 않은 속성을 문자열 "null"로 저장합니다.
-                if (path == NULL && interactions == NULL && processors == NULL)
-                {
-                    return false; // 세 속성이 모두 "null"이면 유효하지 않음
                 }
             }
 
+            overrides = result;
             return true;
         }
 
-        public ControlOption Repair(ControlOption option)
+        private static bool tryReadBindings(string json, out JArray bindings)
         {
-            if (!IsValid(option))
-            {
-                if (option == null)
-                {
-                    return OptionDefaults.DefaultControlOption();
-                }
+            bindings = null;
 
-                /* 여기에서 option 복구 */
+            try
+            {
+                JObject root = JObject.Parse(json, sJsonLoadSettings);
+                bindings = root[BINDINGS] as JArray;
+                return bindings != null;
+            }
+            catch (JsonReaderException)
+            {
+                return false;
+            }
+        }
+
+        private static bool tryGetBinding(
+            JToken item,
+            out Guid bindingId,
+            out string action,
+            out string path)
+        {
+            bindingId = Guid.Empty;
+            action = null;
+            path = null;
+
+            if (item is not JObject binding ||
+                !tryGetString(binding, ID, out string id) ||
+                !Guid.TryParseExact(id, GUID_FORMAT, out bindingId) ||
+                bindingId == Guid.Empty)
+            {
+                return false;
             }
 
-            return option;
+            if (!tryGetString(binding, ACTION, out action) ||
+                !tryGetString(binding, PATH, out path))
+            {
+                return false;
+            }
+
+            return !string.IsNullOrWhiteSpace(path) && path != NULL; // 추후에 path 값에 대한 추가 검증을 진행할 수 있음
         }
 
         private static bool tryGetString(JObject obj, string name, out string value)

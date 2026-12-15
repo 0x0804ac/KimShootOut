@@ -36,7 +36,7 @@ namespace ShootOut.Option
                 JsonUtility.FromJsonOverwrite(json, loaded);
 
                 // 누락된 항목은 기본값으로 대체
-                replaceInvalidWithDefault(loaded);
+                validator.RepairOption(loaded);
 
                 option = loaded;
                 return true;
@@ -44,16 +44,19 @@ namespace ShootOut.Option
             catch (FileNotFoundException)
             {
                 // 최초 실행 시 파일이 없음
-                return false;
+                option = OptionDefaults.DefaultOption();
+                return true;
             }
             catch (DirectoryNotFoundException)
             {
-                return false;
+                option = OptionDefaults.DefaultOption();
+                return true;
             }
             catch (Exception ex) when (ex is IOException
             or UnauthorizedAccessException
             or ArgumentException)
             {
+                // 재시도 하도록 수정
                 Debug.LogWarning($"옵션 파일 {filePath} 불러오기에 실패했습니다: {ex.Message}");
                 return false;
             }
@@ -74,7 +77,7 @@ namespace ShootOut.Option
                 // 파일 생성 전에 부모 폴더가 없으면 DirectoryNotFoundException 발생
                 Directory.CreateDirectory(directory);
 
-                string json = JsonUtility.ToJson(option, true);
+                string json = JsonUtility.ToJson(option);
                 File.WriteAllText(tempPath, json);
 
                 if (File.Exists(filePath))
@@ -92,54 +95,6 @@ namespace ShootOut.Option
             {
                 Debug.LogWarning($"옵션 파일 {filePath} 저장에 실패했습니다: {ex.Message}");
                 return false;
-            }
-        }
-
-        private void replaceInvalidWithDefault(Option option)
-        {
-            replaceLanguageOptionWithDefault(option.languageOption);
-            replaceVideoOptionWithDefault(option.videoOption);
-            replaceAudioOptionWithDefault(option.audioOption);
-            replaceControlOptionWithDefault(option.controlOption);
-        }
-
-        private void replaceLanguageOptionWithDefault(LanguageOption option)
-        {
-            LanguageOptionValidator languageOptionValidator = validator.GetLanguageOptionValidator();
-            if (!languageOptionValidator.IsValid(option))
-            {
-                // replace invalid value with default
-            }
-        }
-
-        private void replaceVideoOptionWithDefault(VideoOption option)
-        {
-            VideoOptionValidator videoOptionValidator = validator.GetVideoOptionValidator();
-            if (!videoOptionValidator.IsValid(option))
-            {
-                // replace invalid value with default
-            }
-        }
-
-        private void replaceAudioOptionWithDefault(AudioOption option)
-        {
-            AudioOptionValidator audioOptionValidator = validator.GetAudioOptionValidator();
-            if (!audioOptionValidator.IsValidVolume(option.musicVolumePercent))
-            {
-                option.musicVolumePercent = AudioOption.MAX_VOLUME_PERCENT;
-            }
-            if (!audioOptionValidator.IsValidVolume(option.sfxVolumePercent))
-            {
-                option.sfxVolumePercent = AudioOption.MAX_VOLUME_PERCENT;
-            }
-        }
-
-        private void replaceControlOptionWithDefault(ControlOption option)
-        {
-            ControlOptionValidator controlOptionValidator = validator.GetControlOptionValidator();
-            if (!controlOptionValidator.IsValid(option))
-            {
-                // replace invalid value with default
             }
         }
     }
