@@ -21,7 +21,7 @@ namespace ShootOut.Option
 
         public bool IsValid(ControlOption option)
         {
-            return TryGetOverrides(option, out _);
+            return TryResolve(option, out _);
         }
 
         public ControlOption Repair(ControlOption option)
@@ -31,69 +31,82 @@ namespace ShootOut.Option
                 return OptionDefaults.DefaultControlOption();
             }
 
-            string json = option.bindingOverridesJson;
-            if (json == string.Empty)
-            {
-                return option;
-            }
+            option.bindingOverridesJson =
+                repairBindingOverridesJson(option.bindingOverridesJson);
 
-            if (json == null ||
-                !tryReadBindings(json, out JArray bindings) ||
-                bindings.Count == 0)
-            {
-                option.bindingOverridesJson = string.Empty;
-                return option;
-            }
-
-            JArray repairedBindings = new();
-            HashSet<Guid> bindingIds = new(bindings.Count);
-
-            foreach (JToken item in bindings)
-            {
-                if (!tryGetBinding(
-                        item, out Guid id, out string action, out string path) ||
-                    !bindingIds.Add(id))
-                {
-                    continue;
-                }
-
-                JObject binding = new()
-                {
-                    [ID] = id.ToString(GUID_FORMAT),
-                    [ACTION] = action,
-                    [PATH] = path
-                };
-
-                repairedBindings.Add(binding);
-            }
-
-            if (repairedBindings.Count == 0)
-            {
-                option.bindingOverridesJson = string.Empty;
-                return option;
-            }
-
-            JObject root = new()
-            {
-                [BINDINGS] = repairedBindings
-            };
-
-            option.bindingOverridesJson = root.ToString(Formatting.None);
             return option;
         }
 
-        internal bool TryGetOverrides(
+        internal bool TryResolve(
             ControlOption option,
             out Dictionary<Guid, string> overrides)
         {
-            overrides = null;
+            return tryResolveBindingOverridesJson(
+                option?.bindingOverridesJson, out overrides);
+        }
 
-            if (option == null)
+        private static bool tryReadBindings(string json, out JArray bindings)
+        {
+            bindings = null;
+
+            try
+            {
+                JObject root = JObject.Parse(json, sJsonLoadSettings);
+                bindings = root[BINDINGS] as JArray;
+                return bindings != null;
+            }
+            catch (JsonReaderException)
+            {
+                return false;
+            }
+        }
+
+        private static bool tryReadBinding(
+            JToken item,
+            out Guid bindingId,
+            out string action,
+            out string path)
+        {
+            bindingId = Guid.Empty;
+            action = null;
+            path = null;
+
+            if (item is not JObject binding ||
+                !tryReadString(binding, ID, out string id) ||
+                !Guid.TryParseExact(id, GUID_FORMAT, out bindingId) ||
+                bindingId == Guid.Empty)
             {
                 return false;
             }
 
-            string json = option.bindingOverridesJson;
+            if (!tryReadString(binding, ACTION, out action) ||
+                !tryReadString(binding, PATH, out path))
+            {
+                return false;
+            }
+
+            return !string.IsNullOrWhiteSpace(path) && path != NULL; // 추후에 path 값에 대한 추가 검증을 진행할 수 있음
+        }
+
+        private static bool tryReadString(JObject obj, string name, out string value)
+        {
+            JToken token = obj[name];
+            if (token == null || token.Type != JTokenType.String)
+            {
+                value = null;
+                return false;
+            }
+
+            value = (string)token;
+            return true;
+        }
+
+        private static bool tryResolveBindingOverridesJson(
+            string json,
+            out Dictionary<Guid, string> overrides)
+        {
+            overrides = null;
+
             if (json == null)
             {
                 return false;
@@ -113,7 +126,7 @@ namespace ShootOut.Option
 
             foreach (JToken item in bindings)
             {
-                if (!tryGetBinding(item, out Guid id, out _, out string path) ||
+                if (!tryReadBinding(item, out Guid id, out _, out string path) ||
                     !result.TryAdd(id, path))
                 {
                     return false;
@@ -124,60 +137,53 @@ namespace ShootOut.Option
             return true;
         }
 
-        private static bool tryReadBindings(string json, out JArray bindings)
+        private static string repairBindingOverridesJson(string json)
         {
-            bindings = null;
-
-            try
+            if (json == string.Empty)
             {
-                JObject root = JObject.Parse(json, sJsonLoadSettings);
-                bindings = root[BINDINGS] as JArray;
-                return bindings != null;
-            }
-            catch (JsonReaderException)
-            {
-                return false;
-            }
-        }
-
-        private static bool tryGetBinding(
-            JToken item,
-            out Guid bindingId,
-            out string action,
-            out string path)
-        {
-            bindingId = Guid.Empty;
-            action = null;
-            path = null;
-
-            if (item is not JObject binding ||
-                !tryGetString(binding, ID, out string id) ||
-                !Guid.TryParseExact(id, GUID_FORMAT, out bindingId) ||
-                bindingId == Guid.Empty)
-            {
-                return false;
+                return json;
             }
 
-            if (!tryGetString(binding, ACTION, out action) ||
-                !tryGetString(binding, PATH, out path))
+            if (json == null ||
+                !tryReadBindings(json, out JArray bindings) ||
+                bindings.Count == 0)
             {
-                return false;
+                return string.Empty;
             }
 
-            return !string.IsNullOrWhiteSpace(path) && path != NULL; // 추후에 path 값에 대한 추가 검증을 진행할 수 있음
-        }
+            JArray repairedBindings = new();
+            HashSet<Guid> bindingIds = new(bindings.Count);
 
-        private static bool tryGetString(JObject obj, string name, out string value)
-        {
-            JToken token = obj[name];
-            if (token == null || token.Type != JTokenType.String)
+            foreach (JToken item in bindings)
             {
-                value = null;
-                return false;
+                if (!tryReadBinding(
+                        item, out Guid id, out string action, out string path) ||
+                    !bindingIds.Add(id))
+                {
+                    continue;
+                }
+
+                JObject binding = new()
+                {
+                    [ID] = id.ToString(GUID_FORMAT),
+                    [ACTION] = action,
+                    [PATH] = path
+                };
+
+                repairedBindings.Add(binding);
             }
 
-            value = (string)token;
-            return true;
+            if (repairedBindings.Count == 0)
+            {
+                return string.Empty;
+            }
+
+            JObject root = new()
+            {
+                [BINDINGS] = repairedBindings
+            };
+
+            return root.ToString(Formatting.None);
         }
     }
 }

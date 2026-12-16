@@ -11,18 +11,21 @@ namespace ShootOut.Option
                 return false;
             }
 
-            if (!validateScreenMode(option.screenMode))
+            if (!isValidScreenMode(option.screenMode))
             {
                 return false;
             }
 
             if (option.screenMode == FullScreenMode.ExclusiveFullScreen)
             {
-                return validateFullScreenResolution(option, Screen.resolutions);
+                return isValidExclusiveResolution(
+                    option.width,
+                    option.height,
+                    Screen.resolutions);
             }
             else
             {
-                return validateResolution(option);
+                return isValidResolution(option);
             }
         }
 
@@ -33,14 +36,14 @@ namespace ShootOut.Option
                 return OptionDefaults.DefaultVideoOption();
             }
 
-            if (!validateScreenMode(option.screenMode))
+            if (!isValidScreenMode(option.screenMode))
             {
                 repairScreenMode(option);
             }
 
             if (option.screenMode == FullScreenMode.ExclusiveFullScreen)
             {
-                repairFullScreenResolution(option, Screen.resolutions);
+                repairExclusiveResolution(option, Screen.resolutions);
             }
             else
             {
@@ -50,7 +53,7 @@ namespace ShootOut.Option
             return option;
         }
 
-        private static bool validateScreenMode(FullScreenMode mode)
+        private static bool isValidScreenMode(FullScreenMode mode)
         {
             switch (mode)
             {
@@ -75,14 +78,14 @@ namespace ShootOut.Option
             }
         }
 
-        private static bool validateFullScreenResolution(
-            VideoOption option,
+        private static bool isValidExclusiveResolution(
+            int width,
+            int height,
             Resolution[] resolutions)
         {
             foreach (Resolution resolution in resolutions)
             {
-                if (option.width == resolution.width &&
-                    option.height == resolution.height)
+                if (matchesResolution(width, height, resolution))
                 {
                     return true;
                 }
@@ -91,13 +94,13 @@ namespace ShootOut.Option
             return false;
         }
 
-        private static bool validateResolution(VideoOption option)
+        private static bool isValidResolution(VideoOption option)
         {
             DisplayInfo display = Screen.mainWindowDisplayInfo;
             int width = option.width;
             int height = option.height;
-            return width > 0 && width <= display.width &&
-                height > 0 && height <= display.height;
+            return isValidDimension(width, display.width) &&
+                isValidDimension(height, display.height);
         }
 
         private static void repairScreenMode(VideoOption option)
@@ -105,7 +108,7 @@ namespace ShootOut.Option
             option.screenMode = FullScreenMode.FullScreenWindow;
         }
 
-        private static void repairFullScreenResolution(
+        private static void repairExclusiveResolution(
             VideoOption option,
             Resolution[] resolutions)
         {
@@ -160,8 +163,7 @@ namespace ShootOut.Option
 
             foreach (Resolution resolution in resolutions)
             {
-                if (option.width == resolution.width &&
-                    option.height == resolution.height)
+                if (matchesResolution(option.width, option.height, resolution))
                 {
                     // 일치하는 해상도 발견 시 추가 작업 불필요
                     return;
@@ -197,18 +199,15 @@ namespace ShootOut.Option
         private static void repairResolution(VideoOption option)
         {
             DisplayInfo display = Screen.mainWindowDisplayInfo;
-            int displayWidth = display.width;
-            int displayHeight = display.height;
-            int width = option.width;
-            int height = option.height;
 
-            if (width <= 0 || width > displayWidth)
+            if (!isValidDimension(option.width, display.width))
             {
-                option.width = displayWidth;
+                option.width = display.width;
             }
-            if (height <= 0 || height > displayHeight)
+
+            if (!isValidDimension(option.height, display.height))
             {
-                option.height = displayHeight;
+                option.height = display.height;
             }
         }
 
@@ -220,6 +219,20 @@ namespace ShootOut.Option
             double heightDifference = height1 - height2;
 
             return widthDifference * widthDifference + heightDifference * heightDifference;
+        }
+
+        private static bool isValidDimension(int value, int maximum)
+        {
+            return value > 0 && value <= maximum;
+        }
+
+        private static bool matchesResolution(
+            int width,
+            int height,
+            Resolution resolution)
+        {
+            return width == resolution.width &&
+                height == resolution.height;
         }
     }
 }

@@ -26,7 +26,7 @@ namespace ShootOut.Option
         {
             changed = false;
 
-            if (!validator.TryGetOverrides(option, out var overrides))
+            if (!validator.TryResolve(option, out var overrides))
             {
                 return false;
             }
