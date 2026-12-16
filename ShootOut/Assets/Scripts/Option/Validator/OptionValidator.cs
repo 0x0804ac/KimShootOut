@@ -7,35 +7,19 @@
         private readonly AudioOptionValidator audioOptionValidator;
         private readonly ControlOptionValidator controlOptionValidator;
 
-        public OptionValidator()
+        public OptionValidator(
+            LanguageOptionValidator languageOptionValidator,
+            VideoOptionValidator videoOptionValidator,
+            AudioOptionValidator audioOptionValidator,
+            ControlOptionValidator controlOptionValidator)
         {
-            languageOptionValidator = new LanguageOptionValidator();
-            videoOptionValidator = new VideoOptionValidator();
-            audioOptionValidator = new AudioOptionValidator();
-            controlOptionValidator = new ControlOptionValidator();
+            this.languageOptionValidator = languageOptionValidator;
+            this.videoOptionValidator = videoOptionValidator;
+            this.audioOptionValidator = audioOptionValidator;
+            this.controlOptionValidator = controlOptionValidator;
         }
 
-        public LanguageOptionValidator GetLanguageOptionValidator()
-        {
-            return languageOptionValidator;
-        }
-
-        public VideoOptionValidator GetVideoOptionValidator()
-        {
-            return videoOptionValidator;
-        }
-
-        public AudioOptionValidator GetAudioOptionValidator()
-        {
-            return audioOptionValidator;
-        }
-
-        public ControlOptionValidator GetControlOptionValidator()
-        {
-            return controlOptionValidator;
-        }
-
-        public bool IsValidOption(Option option)
+        public bool IsValid(Option option)
         {
             if (option == null)
             {
@@ -50,7 +34,7 @@
             // 메모
             foreach (IOption o in option)
             {
-                if (!IsValidOption(o))
+                if (!IsValid(o))
                 {
                     return false;
                 }
@@ -80,52 +64,23 @@
             return controlOptionValidator.IsValid(option);
         }
 
-        public Option RepairOption(Option option)
+        public Option Repair(Option option)
         {
             if (option == null)
             {
                 return OptionDefaults.DefaultOption();
             }
 
-            RepairLanguageOption(option);
-            RepairVideoOption(option);
-            RepairAudioOption(option);
-            RepairControlOption(option);
-
-            return option;
-        }
-
-        public Option RepairLanguageOption(Option option)
-        {
-            option.languageOption = option.languageOption == null ?
-                OptionDefaults.DefaultLanguageOption() :
+            option.languageOption =
                 languageOptionValidator.Repair(option.languageOption);
 
-            return option;
-        }
-
-        public Option RepairVideoOption(Option option)
-        {
-            option.videoOption = option.videoOption == null ?
-                OptionDefaults.DefaultVideoOption() :
+            option.videoOption =
                 videoOptionValidator.Repair(option.videoOption);
 
-            return option;
-        }
-
-        public Option RepairAudioOption(Option option)
-        {
-            option.audioOption = option.audioOption == null ?
-                OptionDefaults.DefaultAudioOption() :
+            option.audioOption =
                 audioOptionValidator.Repair(option.audioOption);
 
-            return option;
-        }
-
-        public Option RepairControlOption(Option option)
-        {
-            option.controlOption = option.controlOption == null ?
-                OptionDefaults.DefaultControlOption() :
+            option.controlOption =
                 controlOptionValidator.Repair(option.controlOption);
 
             return option;

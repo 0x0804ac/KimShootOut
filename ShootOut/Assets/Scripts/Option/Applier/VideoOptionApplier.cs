@@ -8,8 +8,8 @@ namespace ShootOut.Option
 
         public VideoOptionApplier(VideoOptionValidator validator)
         {
-            this.validator = validator ??
-                throw new System.ArgumentNullException(nameof(validator));
+            this.validator = validator
+                ?? throw new System.ArgumentNullException(nameof(validator));
         }
 
         public bool TryApply(VideoOption option, out bool changed)

@@ -17,8 +17,8 @@ namespace ShootOut.Option
 
         public JsonOptionStore(OptionValidator validator)
         {
-            this.validator = validator ??
-                throw new ArgumentNullException(nameof(validator));
+            this.validator = validator
+                ?? throw new ArgumentNullException(nameof(validator));
             filePath = Path.Combine(Application.persistentDataPath, OPTION_FILE_NAME);
         }
 
@@ -36,7 +36,7 @@ namespace ShootOut.Option
                 JsonUtility.FromJsonOverwrite(json, loaded);
 
                 // 누락된 항목은 기본값으로 대체
-                validator.RepairOption(loaded);
+                validator.Repair(loaded);
 
                 option = loaded;
                 return true;
@@ -64,7 +64,7 @@ namespace ShootOut.Option
 
         public bool TrySave(Option option)
         {
-            if (!validator.IsValidOption(option))
+            if (!validator.IsValid(option))
             {
                 return false;
             }

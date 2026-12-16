@@ -3,7 +3,8 @@ using UnityEngine.Localization.Settings;
 
 namespace ShootOut.Option
 {
-    public sealed class LanguageOptionValidator : IOptionValidator<LanguageOption>
+    public sealed class LanguageOptionValidator
+        : IOptionValidator<LanguageOption>
     {
         public bool IsValid(LanguageOption option)
         {
@@ -12,14 +13,14 @@ namespace ShootOut.Option
 
         public LanguageOption Repair(LanguageOption option)
         {
-            if (!IsValid(option))
+            if (option == null)
             {
-                if (option == null)
-                {
-                    return OptionDefaults.DefaultLanguageOption();
-                }
+                return OptionDefaults.DefaultLanguageOption();
+            }
 
-                option.localeCode = LanguageOption.DEFAULT_LOCALE;
+            if (!tryResolveLocaleCode(option.localeCode, out _))
+            {
+                option.localeCode = LanguageOption.DEFAULT_LOCALE; // 해당 Locale이 기본적으로 지원되어야 함
             }
 
             return option;
@@ -27,20 +28,23 @@ namespace ShootOut.Option
 
         public bool TryResolve(LanguageOption option, out Locale locale)
         {
+            return tryResolveLocaleCode(option?.localeCode, out locale);
+        }
+
+        private static bool tryResolveLocaleCode(
+            string localeCode,
+            out Locale locale)
+        {
             locale = null;
 
-            if (option == null)
-            {
-                return false;
-            }
-
-            string localeCode = option.localeCode;
             if (string.IsNullOrEmpty(localeCode))
             {
                 return false;
             }
 
-            return LocalizationSettings.AvailableLocales.GetLocale(localeCode) != null;
+            locale = LocalizationSettings.AvailableLocales.GetLocale(localeCode);
+
+            return locale != null;
         }
     }
 }

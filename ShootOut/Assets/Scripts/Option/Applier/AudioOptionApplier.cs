@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using UnityEngine.Audio;
 
 namespace ShootOut.Option
@@ -12,19 +13,18 @@ namespace ShootOut.Option
         private readonly AudioOptionValidator validator;
         private readonly AudioMixer audioMixer;
 
-        public AudioOptionApplier(AudioOptionValidator validator, AudioMixer audioMixer)
+        public AudioOptionApplier(
+            AudioOptionValidator validator,
+            AudioMixer audioMixer)
         {
-            if (validator == null)
-            {
-                throw new System.ArgumentNullException(nameof(validator));
-            }
+            this.validator = validator
+                ?? throw new ArgumentNullException(nameof(validator));
 
             if (audioMixer == null)
             {
-                throw new System.ArgumentNullException(nameof(audioMixer));
+                throw new ArgumentNullException(nameof(audioMixer));
             }
 
-            this.validator = validator;
             this.audioMixer = audioMixer;
         }
 
@@ -37,34 +37,64 @@ namespace ShootOut.Option
                 return false;
             }
 
-            applyVolume(option, out changed);
-            changed = true;
-            return true;
+            return applyVolume(option, out changed);
         }
 
         private bool applyVolume(AudioOption option, out bool changed)
         {
             changed = false;
-            if (audioMixer.GetFloat(PARAMETER_MUSIC, out float musicVolume) &&
-                audioMixer.GetFloat(PARAMETER_SFX, out float sfxVolume))
+
+            if (!audioMixer.GetFloat(PARAMETER_MUSIC, out float musicVolume) ||
+                !audioMixer.GetFloat(PARAMETER_SFX, out float sfxVolume))
             {
-                bool musicVolumeChanged = !isEqualVolume(musicVolume, option.musicVolumePercent, out float newMusicVolume);
-                bool sfxVolumeChanged = !isEqualVolume(sfxVolume, option.sfxVolumePercent, out float newSfxVolume);
-                changed = musicVolumeChanged || sfxVolumeChanged;
-
-                if (!changed)
-                {
-                    return true;
-                }
-
-                return audioMixer.SetFloat(PARAMETER_MUSIC, newMusicVolume) &&
-                    audioMixer.SetFloat(PARAMETER_SFX, newSfxVolume);
+                return false;
             }
 
-            return false;
+            bool musicChanged = !isEqualVolume(
+                musicVolume,
+                option.musicVolumePercent,
+                out float newMusicVolume);
+
+            bool sfxChanged = !isEqualVolume(
+                sfxVolume,
+                option.sfxVolumePercent,
+                out float newSfxVolume);
+
+            bool succeeded = true;
+
+            if (musicChanged)
+            {
+                if (audioMixer.SetFloat(
+                    PARAMETER_MUSIC, newMusicVolume)) //AudioMixer.SetFloat()는 Start() 또는 그 이후에 호출해야 함
+                {
+                    changed = true;
+                }
+                else
+                {
+                    succeeded = false;
+                }
+            }
+
+            if (sfxChanged)
+            {
+                if (audioMixer.SetFloat(
+                    PARAMETER_SFX, newSfxVolume)) //AudioMixer.SetFloat()는 Start() 또는 그 이후에 호출해야 함
+                {
+                    changed = true;
+                }
+                else
+                {
+                    succeeded = false;
+                }
+            }
+
+            return succeeded;
         }
 
-        private bool isEqualVolume(float currentVolume, int newPercent, out float newVolume)
+        private bool isEqualVolume(
+            float currentVolume,
+            int newPercent,
+            out float newVolume)
         {
             newVolume = toDecibel(newPercent);
             return Mathf.Approximately(currentVolume, newVolume);

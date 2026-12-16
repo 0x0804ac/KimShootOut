@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Localization.Settings;
@@ -13,8 +14,11 @@ namespace ShootOut.Option
         private readonly OptionApplier applier;
         private readonly IOptionStore store;
 
-        // 서비스가 관리하는 상태
         private Option current;
+
+        // 서비스의 상태
+        private Task initializationTask;
+        private bool isInitialized;
         private bool isApplying;
 
         // 이전 적용본, 새 적용본 순서로 전달
@@ -25,17 +29,19 @@ namespace ShootOut.Option
             OptionApplier applier,
             IOptionStore store)
         {
-            this.validator = validator;
-            this.applier = applier;
-            this.store = store;
+            this.validator = validator
+                ?? throw new ArgumentNullException(nameof(validator));
 
-            // current = ?
-            isApplying = false;
+            this.applier = applier
+                ?? throw new ArgumentNullException(nameof(applier));
+
+            this.store = store
+                ?? throw new ArgumentNullException(nameof(store));
         }
 
-        public OptionDraft CreateDraft()
+        public bool IsInitialized()
         {
-            return new OptionDraft(current);
+            return isInitialized;
         }
 
         public bool IsApplying()
@@ -43,28 +49,31 @@ namespace ShootOut.Option
             return isApplying;
         }
 
-        public async Task InitializeAsync()
+        public OptionDraft CreateDraft()
         {
-            var initialization = LocalizationSettings.InitializationOperation;
-
-            while (!initialization.IsDone)
+            if (!isInitialized)
             {
-                await Awaitable.NextFrameAsync(); // Localization 초기화 완료될 때까지 기다리기
+                throw new InvalidOperationException("옵션 초기화가 완료되지 않았습니다.");
             }
 
-            if (initialization.Status != AsyncOperationStatus.Succeeded)
+            return new OptionDraft(current);
+        }
+
+        public Task InitializeAsync()
+        {
+            if (initializationTask == null ||
+                initializationTask.IsFaulted ||
+                initializationTask.IsCanceled)
             {
-                throw new InvalidOperationException(
-                    "Localization 초기화에 실패했습니다.",
-                    initialization.OperationException);
+                initializationTask = initializeInternalAsync();
             }
 
-            // 여기서부터 저장된 언어 옵션을 검증하고 적용할 수 있습니다.
+            return initializationTask;
         }
 
         public bool IsValid(Option option)
         {
-            return validator.IsValidOption(option);
+            return validator.IsValid(option);
         }
 
         public bool IsValidLanguageOption(LanguageOption option)
@@ -101,6 +110,78 @@ namespace ShootOut.Option
             // 결과 반환
             isApplying = false;
             throw new NotImplementedException();
+        }
+
+        private async Task initializeInternalAsync()
+        {
+            await waitForLocalizationAsync();
+
+            Option loaded = loadOption();
+
+            applyInitialOption(loaded);
+
+            current = loaded;
+            isInitialized = true;
+        }
+
+        private static async Task waitForLocalizationAsync(
+            CancellationToken cancellationToken = default)
+        {
+            // 취소하려면 await waitForLocalizationAsync(Application.exitCancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            AsyncOperationHandle<LocalizationSettings> operation =
+                LocalizationSettings.InitializationOperation;
+
+            while (!operation.IsDone)
+            {
+                await Awaitable.NextFrameAsync(cancellationToken);
+            }
+
+            if (operation.Status != AsyncOperationStatus.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    "Localization 초기화에 실패했습니다.",
+                    operation.OperationException);
+            }
+        }
+
+        private Option loadOption()
+        {
+            if (store.TryLoad(out Option loaded) && loaded != null)
+            {
+                return loaded;
+            }
+
+            Debug.LogWarning("옵션을 불러오지 못했습니다. 옵션 기본값을 사용합니다.");
+
+            return OptionDefaults.DefaultOption();
+        }
+
+        private void applyInitialOption(Option option)
+        {
+            isApplying = true;
+
+            try
+            {
+                OptionApplyResult result = applier.Apply(option);
+
+                if (!result.GetIsValid())
+                {
+                    throw new InvalidOperationException(
+                        "초기 옵션 데이터가 유효하지 않습니다.");
+                }
+
+                if (!result.IsSucceeded())
+                {
+                    throw new InvalidOperationException(
+                        $"초기 옵션 적용 실패: {result.GetFailedCategories()}");
+                }
+            }
+            finally
+            {
+                isApplying = false;
+            }
         }
     }
 }

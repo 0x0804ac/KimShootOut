@@ -1,7 +1,4 @@
-﻿using UnityEngine.Audio;
-using UnityEngine.InputSystem;
-
-namespace ShootOut.Option
+﻿namespace ShootOut.Option
 {
     public sealed class OptionApplier
     {
@@ -12,41 +9,81 @@ namespace ShootOut.Option
         private readonly AudioOptionApplier audioOptionApplier;
         private readonly ControlOptionApplier controlOptionApplier;
 
-        public OptionApplier(OptionValidator validator, AudioMixer audioMixer, InputActionAsset inputActions)
+        public OptionApplier(
+            OptionValidator validator,
+            LanguageOptionApplier languageOptionApplier,
+            VideoOptionApplier videoOptionApplier,
+            AudioOptionApplier audioOptionApplier,
+            ControlOptionApplier controlOptionApplier)
         {
-            this.validator = validator ??
-                throw new System.ArgumentNullException(nameof(validator));
-            languageOptionApplier = new LanguageOptionApplier(validator.GetLanguageOptionValidator());
-            videoOptionApplier = new VideoOptionApplier(validator.GetVideoOptionValidator());
-            audioOptionApplier = new AudioOptionApplier(validator.GetAudioOptionValidator(), audioMixer);
-            controlOptionApplier = new ControlOptionApplier(validator.GetControlOptionValidator(), inputActions);
+            this.validator = validator;
+            this.languageOptionApplier = languageOptionApplier;
+            this.videoOptionApplier = videoOptionApplier;
+            this.audioOptionApplier = audioOptionApplier;
+            this.controlOptionApplier = controlOptionApplier;
         }
-        
-        public bool TryApply(Option option, out bool changed)
+
+        public OptionApplyResult Apply(Option option)
         {
-            changed = false;
-            if (option == null)
+            if (!validator.IsValid(option))
             {
-                return false;
-            }
-            // 수정 필요
-            if (!validator.IsValidOption(option))
-            {
-                return false;
+                return OptionApplyResult.Invalid();
             }
 
-            bool languageApplied = languageOptionApplier.TryApply(option.languageOption, out bool languageChanged);
-            bool videoApplied = videoOptionApplier.TryApply(option.videoOption, out bool videoChanged);
-            bool audioApplied = audioOptionApplier.TryApply(option.audioOption, out bool audioChanged);
-            bool controlApplied = controlOptionApplier.TryApply(option.controlOption, out bool controlChanged);
+            EOptionCategory failed = EOptionCategory.None;
+            EOptionCategory changed = EOptionCategory.None;
 
-            if (languageApplied && videoApplied && audioApplied && controlApplied)
+            applyCategory(
+                languageOptionApplier,
+                option.languageOption,
+                EOptionCategory.Language,
+                ref failed,
+                ref changed);
+
+            applyCategory(
+                videoOptionApplier,
+                option.videoOption,
+                EOptionCategory.Video,
+                ref failed,
+                ref changed);
+
+            applyCategory(
+                audioOptionApplier,
+                option.audioOption,
+                EOptionCategory.Audio,
+                ref failed,
+                ref changed);
+
+            applyCategory(
+                controlOptionApplier,
+                option.controlOption,
+                EOptionCategory.Control,
+                ref failed,
+                ref changed);
+
+            return OptionApplyResult.Applied(failed, changed);
+        }
+
+        private static void applyCategory<T>(
+            IOptionApplier<T> applier,
+            T option,
+            EOptionCategory category,
+            ref EOptionCategory failed,
+            ref EOptionCategory changed)
+            where T : IOption
+        {
+            bool succeeded = applier.TryApply(
+                option, out bool categoryChanged);
+
+            if (!succeeded)
             {
-                changed = languageChanged || videoChanged || audioChanged || controlChanged;
-                return true;
+                failed |= category;
             }
 
-            return false;
+            if (categoryChanged)
+            {
+                changed |= category;
+            }
         }
     }
 }

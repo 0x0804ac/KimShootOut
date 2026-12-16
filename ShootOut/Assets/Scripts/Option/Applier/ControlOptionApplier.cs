@@ -8,19 +8,17 @@ namespace ShootOut.Option
         private readonly ControlOptionValidator validator;
         private readonly InputActionAsset inputActions;
 
-        public ControlOptionApplier(ControlOptionValidator validator, InputActionAsset inputActions)
+        public ControlOptionApplier(
+            ControlOptionValidator validator,
+            InputActionAsset inputActions)
         {
-            if (validator == null)
-            {
-                throw new ArgumentNullException(nameof(validator));
-            }
+            this.validator = validator ?? throw new ArgumentNullException(nameof(validator));
 
             if (inputActions == null)
             {
                 throw new ArgumentNullException(nameof(inputActions));
             }
 
-            this.validator = validator;
             this.inputActions = inputActions;
         }
 
