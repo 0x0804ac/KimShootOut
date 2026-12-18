@@ -31,5 +31,13 @@ namespace ShootOut.Option
             this.width = width;
             this.height = height;
         }
+
+        internal bool ValueEquals(VideoOption other)
+        {
+            return other != null &&
+                screenMode == other.screenMode &&
+                width == other.width &&
+                height == other.height;
+        }
     }
 }

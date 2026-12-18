@@ -66,25 +66,17 @@ namespace ShootOut.Option
                 return option;
             }
 
-            HashSet<Guid> seen = new();
-            JArray kept = new();
-            foreach (JToken item in bindings)
-            {
-                if (tryReadBinding(item, out Guid id, out _) && seen.Add(id))
-                {
-                    kept.Add(item);
-                }
-            }
+            JArray repairedBindings = repairBindingsJArray(bindings);
 
-            if (kept.Count == 0)
+            if (repairedBindings.Count == 0)
             {
                 option.bindingOverridesJson = string.Empty;
             }
-            else if (kept.Count != bindings.Count)
+            else if (repairedBindings.Count != bindings.Count)
             {
                 option.bindingOverridesJson = new JObject
                 {
-                    [BINDINGS] = kept
+                    [BINDINGS] = repairedBindings
                 }.ToString(Formatting.None);
             }
 
@@ -149,15 +141,33 @@ namespace ShootOut.Option
             }
 
             path = (string)binding[PATH];
-            if (string.IsNullOrWhiteSpace(path) || path[0] != '<' ||
+            if (string.IsNullOrWhiteSpace(path) ||
+                path[0] != '<' ||
                 path.IndexOf(">/", StringComparison.Ordinal) < 2 ||
-                path.EndsWith("/", StringComparison.Ordinal) || path.Contains("*") ||
-                path.Contains("//") || path.LastIndexOf('<') != 0)
+                path.EndsWith("/", StringComparison.Ordinal) ||
+                path.Contains("*") ||
+                path.Contains("//") ||
+                path.LastIndexOf('<') != 0)
             {
                 return false;
             }
 
             return !string.IsNullOrEmpty(InputControlPath.TryGetControlLayout(path));
+        }
+
+        private JArray repairBindingsJArray(JArray bindings)
+        {
+            HashSet<Guid> idSet = new(); // 중복 검사를 위해 사용되는 집합
+            JArray preserved = new();
+            foreach (JToken item in bindings)
+            {
+                if (tryReadBinding(item, out Guid id, out _) && idSet.Add(id))
+                {
+                    preserved.Add(item);
+                }
+            }
+
+            return preserved;
         }
     }
 }

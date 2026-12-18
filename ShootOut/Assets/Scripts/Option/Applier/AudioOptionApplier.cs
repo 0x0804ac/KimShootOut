@@ -49,28 +49,24 @@ namespace ShootOut.Option
                 return false;
             }
 
-            float music = toDecibel(option.musicVolumePercent);
-            float sfx = toDecibel(option.sfxVolumePercent);
-            if (!Mathf.Approximately(oldMusic, music))
-            {
-                if (!audioMixer.SetFloat(PARAMETER_MUSIC, music))
-                {
-                    return false;
-                }
+            return trySetVolume(PARAMETER_MUSIC, oldMusic, option.musicVolumePercent, ref changed) &&
+                trySetVolume(PARAMETER_SFX, oldSfx, option.sfxVolumePercent, ref changed);
+        }
 
-                changed = true;
+        private bool trySetVolume(string parameter, float previous, int percent, ref bool changed)
+        {
+            float target = toDecibel(percent);
+            if (Mathf.Approximately(previous, target))
+            {
+                return true;
             }
 
-            if (!Mathf.Approximately(oldSfx, sfx))
+            if (!audioMixer.SetFloat(parameter, target))
             {
-                if (!audioMixer.SetFloat(PARAMETER_SFX, sfx))
-                {
-                    return false;
-                }
-
-                changed = true;
+                return false;
             }
 
+            changed = true;
             return true;
         }
 

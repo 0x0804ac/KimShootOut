@@ -24,8 +24,8 @@ namespace ShootOut.Option
 
         public void ResetToDefaults()
         {
-            original = OptionDefaults.DefaultOption();
-            Cancel();
+            // 초기화 이후에도 취소할 수 있으며, 마지막으로 확정된 값으로 되돌린다.
+            assign(OptionDefaults.DefaultOption());
         }
 
         public Option ToOption()
@@ -39,17 +39,21 @@ namespace ShootOut.Option
             };
         }
 
+        // 실제 게임 적용은 서비스가 담당한다.
         public void Apply()
         {
-            original.languageOption = languageOption;
-            original.videoOption = videoOption;
-            original.audioOption = audioOption;
-            original.controlOption = controlOption;
+            original = ToOption();
         }
 
         public void Cancel()
         {
-            assign(original);
+            assign(original.Copy());
+        }
+
+        // 적용 중에 편집본이 바뀌어도 서비스가 확정한 값을 기준으로 삼는다.
+        internal void AcceptApplied(Option applied)
+        {
+            original = applied.Copy();
         }
 
         private void assign(Option owned)

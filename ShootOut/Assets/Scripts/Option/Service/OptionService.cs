@@ -102,13 +102,19 @@ namespace ShootOut.Option
 
         public Option Repair(Option option)
         {
-            // 복구 결과를 확인한 뒤 사용자가 적용할 수 있도록 원본과 분리한다.
+            // 복구 결과를 미리 확인한 뒤 사용자가 적용할 수 있도록 원본과 분리한다.
             return validator.Repair(option?.Copy());
         }
 
         public bool TryApplyDraft(OptionDraft draft, out bool changed)
         {
-            return tryApplyOwned(draft?.ToOption(), out changed);
+            if (!tryApplyOwned(draft?.ToOption(), out changed))
+            {
+                return false;
+            }
+
+            draft.AcceptApplied(current);
+            return true;
         }
 
         public bool TryApply(Option option, out bool changed)
@@ -124,12 +130,7 @@ namespace ShootOut.Option
                 return false;
             }
 
-            if (!CanApplyAudio())
-            {
-                loaded.audioOption = new AudioOption(current.audioOption);
-            }
-
-            return TryApply(loaded, out changed);
+            return tryApplyRestored(loaded.Copy(), out changed);
         }
 
         public bool TryRestoreDefaults(out bool changed)
@@ -140,18 +141,12 @@ namespace ShootOut.Option
                 return false;
             }
 
-            Option defaults = OptionDefaults.DefaultOption();
-            if (!CanApplyAudio())
-            {
-                defaults.audioOption = new AudioOption(current.audioOption);
-            }
-
-            return tryApplyOwned(defaults, out changed);
+            return tryApplyRestored(OptionDefaults.DefaultOption(), out changed);
         }
 
         public bool TryReapplyCurrent()
         {
-            // 외부 미리보기를 취소할 때 현재 확정본을 다시 적용한다.
+            // 미리보기를 취소할 때 현재 확정본을 다시 적용한다.
             return TryApply(current, out _);
         }
 
@@ -162,7 +157,17 @@ namespace ShootOut.Option
 
         private async Task initializeInternalAsync(CancellationToken token)
         {
-            // BeforeSceneLoad 또는 Awake에서 시작해도 첫 Start 이전에 믹서를 변경하지 않는다.
+            await waitForRuntimeAsync(token);
+            token.ThrowIfCancellationRequested();
+
+            // TryLoad 실패 시에도 대체값이 있으므로 동일한 검증·적용 절차를 거친다.
+            store.TryLoad(out Option loaded);
+            applyInitialOption(loaded);
+        }
+
+        private static async Task waitForRuntimeAsync(CancellationToken token)
+        {
+            // 첫 장면의 시작 시점까지 기다린 뒤 믹서와 언어 설정을 사용한다.
             await Awaitable.NextFrameAsync(token);
             AsyncOperationHandle<LocalizationSettings> operation = LocalizationSettings.InitializationOperation;
             while (!operation.IsDone)
@@ -170,14 +175,14 @@ namespace ShootOut.Option
                 await Awaitable.NextFrameAsync(token);
             }
 
-            token.ThrowIfCancellationRequested();
             if (operation.Status != AsyncOperationStatus.Succeeded)
             {
                 throw new InvalidOperationException("Localization 초기화 실패", operation.OperationException);
             }
+        }
 
-            // 파일 읽기 실패 시에도 저장소가 반환한 대체값을 그대로 사용한다.
-            store.TryLoad(out Option loaded);
+        private void applyInitialOption(Option loaded)
+        {
             isApplying = true;
             try
             {
@@ -196,6 +201,17 @@ namespace ShootOut.Option
             }
         }
 
+        private bool tryApplyRestored(Option restored, out bool changed)
+        {
+            // 파일 또는 기본값으로 복원할 때는 지금 적용할 수 없는 음량을 보존한다.
+            if (!CanApplyAudio())
+            {
+                restored.audioOption = new AudioOption(current.audioOption);
+            }
+
+            return tryApplyOwned(restored, out changed);
+        }
+
         private bool tryApplyOwned(Option candidate, out bool changed)
         {
             changed = false;
@@ -205,7 +221,7 @@ namespace ShootOut.Option
             }
 
             // 믹서가 없을 때 저장된 음량은 유지하며 새 음량 변경 요청은 거부한다.
-            if (!CanApplyAudio() && !current.HasSameAudio(candidate))
+            if (!CanApplyAudio() && !current.audioOption.ValueEquals(candidate.audioOption))
             {
                 return false;
             }
@@ -219,7 +235,7 @@ namespace ShootOut.Option
                 }
 
                 Option previous = current;
-                changed = !previous.HasSameValues(candidate);
+                changed = !previous.ValueEquals(candidate);
                 if (changed)
                 {
                     current = candidate;
@@ -232,6 +248,19 @@ namespace ShootOut.Option
             {
                 isApplying = false;
             }
+        }
+
+        private bool commitIfChanged(Option candidate)
+        {
+            if (current.ValueEquals(candidate))
+            {
+                return false;
+            }
+
+            Option previous = current;
+            current = candidate;
+            notifyChanged(previous);
+            return true;
         }
 
         private bool tryApplyRuntime(Option candidate)
@@ -255,11 +284,17 @@ namespace ShootOut.Option
                 Debug.LogException(ex);
             }
 
+            restoreAfterFailure();
+            return false;
+        }
+
+        private void restoreAfterFailure()
+        {
             try
             {
                 if (applier.ApplyAvailable(current).IsSucceeded())
                 {
-                    return false;
+                    return;
                 }
             }
             catch (Exception ex)
@@ -267,11 +302,10 @@ namespace ShootOut.Option
                 Debug.LogException(ex);
             }
 
-            // 복구 실패 시 동기화되지 않은 값을 저장하지 않도록 재초기화를 요구한다.
+            // 복구 실패 시 런타임과 일치하지 않는 값을 저장하지 않도록 재초기화를 요구한다.
             current = null;
             initializationTask = null;
-            Debug.LogError("기존 옵션 복구 실패. InitializeAsync()로 다시 초기화하세요.");
-            return false;
+            Debug.LogError("기존 옵션으로 복구하지 못했습니다. InitializeAsync()로 다시 초기화하세요.");
         }
 
         private void notifyChanged(Option previous)

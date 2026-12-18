@@ -36,46 +36,10 @@ namespace ShootOut.Option
 
         public bool TryLoad(out Option option, Option current = null)
         {
-            for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++)
+            if (tryRead(MAX_ATTEMPTS, out Option loaded) &&
+                tryRepairLoadedOption(loaded, current, out option))
             {
-                try
-                {
-                    string json = File.ReadAllText(filePath);
-                    Option loaded = readOption(json);
-
-                    // 읽을 수 없는 값으로 현재 조작을 초기화하지 않는다.
-                    if (current?.controlOption != null &&
-                        !validator.IsValidControlOption(loaded.controlOption))
-                    {
-                        loaded.controlOption = new ControlOption(current.controlOption);
-                    }
-
-                    option = validator.Repair(loaded);
-                    if (validator.IsValid(option))
-                    {
-                        return true;
-                    }
-
-                    Debug.LogWarning("복구한 옵션을 현재 환경에서 사용할 수 없습니다.");
-                    break;
-                }
-                catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
-                {
-                    // 최초 실행 시에는 파일이 없다.
-                    break;
-                }
-                catch (Exception ex) when (ex is IOException or JsonException)
-                {
-                    if (attempt == MAX_ATTEMPTS)
-                    {
-                        Debug.LogWarning($"옵션 읽기 {attempt}회 실패 ({filePath}) {ex.Message}");
-                    }
-                }
-                catch (UnauthorizedAccessException ex)
-                {
-                    Debug.LogWarning($"옵션 읽기 권한 부족 ({filePath}) {ex.Message}");
-                    break;
-                }
+                return true;
             }
 
             option = validator.IsValid(current) ? current.Copy() : OptionDefaults.DefaultOption();
@@ -92,17 +56,7 @@ namespace ShootOut.Option
             string tempPath = filePath + "." + Guid.NewGuid().ToString("N") + TEMP_FILE_EXTENSION;
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(filePath));
-                File.WriteAllText(tempPath, JsonUtility.ToJson(option));
-                if (File.Exists(filePath))
-                {
-                    File.Replace(tempPath, filePath, null);
-                }
-                else
-                {
-                    File.Move(tempPath, filePath);
-                }
-
+                writeAndReplace(option, tempPath);
                 return true;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException)
@@ -112,18 +66,64 @@ namespace ShootOut.Option
             }
             finally
             {
+                removeTempFile(tempPath);
+            }
+        }
+
+        private bool tryRead(int readAttempts, out Option loaded)
+        {
+            loaded = null;
+
+            if (readAttempts <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(readAttempts));
+            }
+
+            for (int attempt = 1; attempt <= readAttempts; attempt++)
+            {
                 try
                 {
-                    if (File.Exists(tempPath))
+                    loaded = readOption(File.ReadAllText(filePath));
+                    return true;
+                }
+                catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+                {
+                    // 최초 실행 시에는 파일이 없다.
+                    return false;
+                }
+                catch (UnauthorizedAccessException ex)
+                {
+                    Debug.LogWarning($"옵션 파일 {filePath}을 읽을 권한이 없습니다: {ex.Message}");
+                    return false;
+                }
+                catch (Exception ex) when (ex is IOException or JsonException)
+                {
+                    if (attempt == MAX_ATTEMPTS)
                     {
-                        File.Delete(tempPath);
+                        Debug.LogWarning($"옵션 파일 {filePath} 읽기 실패 ({attempt}회 시도됨): {ex.Message}");
                     }
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                {
-                    Debug.LogWarning($"옵션 임시 파일 정리 실패 ({tempPath}) {ex.Message}");
-                }
             }
+
+            return false;
+        }
+
+        private bool tryRepairLoadedOption(Option loaded, Option current, out Option repaired)
+        {
+            if (current?.controlOption != null &&
+                !validator.IsValidControlOption(loaded.controlOption))
+            {
+                loaded.controlOption = new ControlOption(current.controlOption);
+            }
+
+            repaired = validator.Repair(loaded);
+            if (!validator.IsValid(repaired))
+            {
+                Debug.LogWarning("복구한 옵션을 현재 환경에서 사용할 수 없습니다.");
+                return false;
+            }
+
+            return true;
         }
 
         private static Option readOption(string json)
@@ -143,6 +143,35 @@ namespace ShootOut.Option
 
             sSerializer.Populate(reader, loaded);
             return loaded;
+        }
+
+        private void writeAndReplace(Option option, string tempPath)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(filePath));
+            File.WriteAllText(tempPath, JsonUtility.ToJson(option));
+            if (File.Exists(filePath))
+            {
+                File.Replace(tempPath, filePath, null);
+            }
+            else
+            {
+                File.Move(tempPath, filePath);
+            }
+        }
+
+        private static void removeTempFile(string tempPath)
+        {
+            try
+            {
+                if (File.Exists(tempPath))
+                {
+                    File.Delete(tempPath);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"옵션 임시 파일 {tempPath}을 제거하지 못했습니다: {ex.Message}");
+            }
         }
     }
 }

@@ -28,5 +28,12 @@ namespace ShootOut.Option
             this.musicVolumePercent = musicVolumePercent;
             this.sfxVolumePercent = sfxVolumePercent;
         }
+
+        internal bool ValueEquals(AudioOption other)
+        {
+            return other != null &&
+                musicVolumePercent == other.musicVolumePercent &&
+                sfxVolumePercent == other.sfxVolumePercent;
+        }
     }
 }

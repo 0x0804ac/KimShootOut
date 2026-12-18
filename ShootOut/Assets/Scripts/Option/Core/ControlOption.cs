@@ -16,5 +16,11 @@ namespace ShootOut.Option
         {
             this.bindingOverridesJson = bindingOverridesJson;
         }
+
+        internal bool ValueEquals(ControlOption other)
+        {
+            return other != null &&
+                bindingOverridesJson == other.bindingOverridesJson;
+        }
     }
 }

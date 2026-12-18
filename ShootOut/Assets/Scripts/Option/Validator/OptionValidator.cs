@@ -49,8 +49,8 @@ namespace ShootOut.Option
             locale = null;
             paths = null;
             return option != null &&
-                IsValidAudioOption(option.audioOption) &&
-                IsValidVideoOption(option.videoOption) &&
+                IsValidAudioOption(option.audioOption) && // 왜 TryResolve가 없는가?
+                IsValidVideoOption(option.videoOption) && // 필요한 데이터가 이미 audioOption/videoOption에 존재하기 때문
                 languageOptionValidator.TryResolve(option.languageOption, out locale) &&
                 controlOptionValidator.TryResolve(option.controlOption, out paths);
         }

@@ -119,43 +119,50 @@ namespace ShootOut.Option
                 return;
             }
 
-            bool validWidth = option.width > 0;
-            bool validHeight = option.height > 0;
+            (double width, double height) = getTargetSize(option, resolutions[0]);
+            Resolution best = findClosestResolution(option, resolutions, width, height);
+            option.width = best.width;
+            option.height = best.height;
+        }
 
-            double targetWidth = option.width;
-            double targetHeight = option.height;
-
-            if (!validWidth || !validHeight)
+        // 한쪽 치수만 있으면 현재 모니터의 화면 크기 비율로 다른 쪽을 추정한다.
+        private static (double width, double height) getTargetSize(VideoOption option, Resolution fallback)
+        {
+            double width = option.width;
+            double height = option.height;
+            if (width > 0 && height > 0)
             {
-                DisplayInfo display = Screen.mainWindowDisplayInfo;
-
-                if (display.width > 0 && display.height > 0)
-                {
-                    // 유효한 width 또는 height가 있다면 나머지 하나를 화면 비율을 바탕으로 결정
-                    if (validWidth)
-                    {
-                        targetHeight = targetWidth * display.height / display.width;
-                    }
-                    else if (validHeight)
-                    {
-                        targetWidth = targetHeight * display.width / display.height;
-                    }
-                    else
-                    {
-                        // width와 height 모두 유효하지 않다면 화면 해상도를 바탕으로 계산
-                        targetWidth = display.width;
-                        targetHeight = display.height;
-                    }
-                }
-                else
-                {
-                    targetWidth = resolutions[0].width;
-                    targetHeight = resolutions[0].height;
-                }
+                return (width, height);
             }
 
-            bool preserveWidth = validWidth && !validHeight; // width만 유효하기 때문에 width를 보존
-            bool preserveHeight = !validWidth && validHeight; // height만 유효하기 때문에 height를 보존
+            DisplayInfo display = Screen.mainWindowDisplayInfo;
+            if (display.width <= 0 || display.height <= 0)
+            {
+                return (fallback.width, fallback.height);
+            }
+
+            if (width > 0)
+            {
+                return (width, width * display.height / display.width);
+            }
+
+            if (height > 0)
+            {
+                return (height * display.width / display.height, height);
+            }
+
+            return (display.width, display.height);
+        }
+
+        // 한쪽만 유효한 치수를 보존할 수 있으면 그 후보들 중에서 거리가 가장 가까운 것을 고른다.
+        private static Resolution findClosestResolution(
+            VideoOption option,
+            Resolution[] resolutions,
+            double targetWidth,
+            double targetHeight)
+        {
+            bool preserveWidth = option.width > 0 && option.height <= 0;
+            bool preserveHeight = option.width <= 0 && option.height > 0;
 
             bool foundPreferred = false;
             double minDistanceSquared = double.PositiveInfinity;
@@ -165,8 +172,7 @@ namespace ShootOut.Option
             {
                 if (matchesResolution(option.width, option.height, resolution))
                 {
-                    // 일치하는 해상도 발견 시 추가 작업 불필요
-                    return;
+                    return resolution;
                 }
 
                 // width 또는 height 중 하나가 유효할 때, 그 하나가 일치할 경우
@@ -192,8 +198,7 @@ namespace ShootOut.Option
                 }
             }
 
-            option.width = bestResolution.width;
-            option.height = bestResolution.height;
+            return bestResolution;
         }
 
         private static void repairResolution(VideoOption option)

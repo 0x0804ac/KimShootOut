@@ -4,25 +4,15 @@ namespace ShootOut.Option
 {
     public static class OptionDefaults
     {
-        private static readonly Option sDefaultOption = new()
-        {
-            languageOption = DefaultLanguageOption(),
-            videoOption = DefaultVideoOption(),
-            audioOption = DefaultAudioOption(),
-            controlOption = DefaultControlOption(),
-        };
-
-        private static readonly Option sInvalidOption = new()
-        {
-            languageOption = InvalidLanguageOption(),
-            videoOption = InvalidVideoOption(),
-            audioOption = InvalidAudioOption(),
-            controlOption = InvalidControlOption(),
-        };
-
         public static Option DefaultOption()
         {
-            return sDefaultOption.Copy();
+            return new Option
+            {
+                languageOption = DefaultLanguageOption(),
+                videoOption = DefaultVideoOption(),
+                audioOption = DefaultAudioOption(),
+                controlOption = DefaultControlOption()
+            };
         }
 
         public static LanguageOption DefaultLanguageOption()
@@ -47,7 +37,13 @@ namespace ShootOut.Option
 
         public static Option InvalidOption()
         {
-            return sInvalidOption.Copy();
+            return new Option
+            {
+                languageOption = InvalidLanguageOption(),
+                videoOption = InvalidVideoOption(),
+                audioOption = InvalidAudioOption(),
+                controlOption = InvalidControlOption()
+            };
         }
 
         public static LanguageOption InvalidLanguageOption()
@@ -57,12 +53,7 @@ namespace ShootOut.Option
 
         public static VideoOption InvalidVideoOption()
         {
-            return new VideoOption
-            {
-                screenMode = (FullScreenMode)(-1),
-                width = 0,
-                height = 0
-            };
+            return new VideoOption((FullScreenMode)(-1), 0, 0);
         }
 
         public static AudioOption InvalidAudioOption()

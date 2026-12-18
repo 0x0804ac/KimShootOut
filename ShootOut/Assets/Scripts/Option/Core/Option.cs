@@ -25,21 +25,13 @@ namespace ShootOut.Option
         }
 
         // 값 비교는 검증을 마친 두 설정에만 사용한다.
-        internal bool HasSameValues(Option other)
+        internal bool ValueEquals(Option other)
         {
-            return languageOption.localeCode == other.languageOption.localeCode &&
-                videoOption.screenMode == other.videoOption.screenMode &&
-                videoOption.width == other.videoOption.width &&
-                videoOption.height == other.videoOption.height &&
-                HasSameAudio(other) &&
-                controlOption.bindingOverridesJson == other.controlOption.bindingOverridesJson;
-        }
-
-        internal bool HasSameAudio(Option other)
-        {
-            return other.audioOption != null &&
-                audioOption.musicVolumePercent == other.audioOption.musicVolumePercent &&
-                audioOption.sfxVolumePercent == other.audioOption.sfxVolumePercent;
+            return other != null &&
+                languageOption.ValueEquals(other.languageOption) &&
+                videoOption.ValueEquals(other.videoOption) &&
+                audioOption.ValueEquals(other.audioOption) &&
+                controlOption.ValueEquals(other.controlOption);
         }
     }
 }

@@ -18,5 +18,11 @@ namespace ShootOut.Option
         {
             this.localeCode = localeCode;
         }
+
+        internal bool ValueEquals(LanguageOption other)
+        {
+            return other != null &&
+                localeCode == other.localeCode;
+        }
     }
 }
