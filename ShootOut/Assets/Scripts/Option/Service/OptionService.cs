@@ -46,11 +46,6 @@ namespace ShootOut.Option
             return current != null;
         }
 
-        public bool CanApplyAudio()
-        {
-            return applier.CanApplyAudio();
-        }
-
         public Task InitializeAsync()
         {
             if (initializationTask == null ||
@@ -130,7 +125,7 @@ namespace ShootOut.Option
                 return false;
             }
 
-            return tryApplyRestored(loaded.Copy(), out changed);
+            return TryApply(loaded, out changed);
         }
 
         public bool TryRestoreDefaults(out bool changed)
@@ -141,7 +136,7 @@ namespace ShootOut.Option
                 return false;
             }
 
-            return tryApplyRestored(OptionDefaults.DefaultOption(), out changed);
+            return tryApplyOwned(OptionDefaults.DefaultOption(), out changed);
         }
 
         public bool TryReapplyCurrent()
@@ -169,7 +164,8 @@ namespace ShootOut.Option
         {
             // 첫 장면의 시작 시점까지 기다린 뒤 믹서와 언어 설정을 사용한다.
             await Awaitable.NextFrameAsync(token);
-            AsyncOperationHandle<LocalizationSettings> operation = LocalizationSettings.InitializationOperation;
+            AsyncOperationHandle<LocalizationSettings> operation =
+                LocalizationSettings.InitializationOperation;
             while (!operation.IsDone)
             {
                 await Awaitable.NextFrameAsync(token);
@@ -177,7 +173,9 @@ namespace ShootOut.Option
 
             if (operation.Status != AsyncOperationStatus.Succeeded)
             {
-                throw new InvalidOperationException("Localization 초기화 실패", operation.OperationException);
+                throw new InvalidOperationException(
+                    "Localization 초기화 실패",
+                    operation.OperationException);
             }
         }
 
@@ -186,7 +184,7 @@ namespace ShootOut.Option
             isApplying = true;
             try
             {
-                OptionApplyResult result = applier.ApplyAvailable(loaded);
+                OptionApplyResult result = applier.Apply(loaded);
                 if (!result.IsSucceeded())
                 {
                     throw new InvalidOperationException(
@@ -201,27 +199,10 @@ namespace ShootOut.Option
             }
         }
 
-        private bool tryApplyRestored(Option restored, out bool changed)
-        {
-            // 파일 또는 기본값으로 복원할 때는 지금 적용할 수 없는 음량을 보존한다.
-            if (!CanApplyAudio())
-            {
-                restored.audioOption = new AudioOption(current.audioOption);
-            }
-
-            return tryApplyOwned(restored, out changed);
-        }
-
         private bool tryApplyOwned(Option candidate, out bool changed)
         {
             changed = false;
             if (!isReady() || candidate == null)
-            {
-                return false;
-            }
-
-            // 믹서가 없을 때 저장된 음량은 유지하며 새 음량 변경 요청은 거부한다.
-            if (!CanApplyAudio() && !current.audioOption.ValueEquals(candidate.audioOption))
             {
                 return false;
             }
@@ -234,14 +215,7 @@ namespace ShootOut.Option
                     return false;
                 }
 
-                Option previous = current;
-                changed = !previous.ValueEquals(candidate);
-                if (changed)
-                {
-                    current = candidate;
-                    notifyChanged(previous);
-                }
-
+                changed = commitIfChanged(candidate);
                 return true;
             }
             finally
@@ -267,7 +241,7 @@ namespace ShootOut.Option
         {
             try
             {
-                OptionApplyResult result = applier.ApplyAvailable(candidate);
+                OptionApplyResult result = applier.Apply(candidate);
                 if (result.IsSucceeded())
                 {
                     return true;
@@ -292,7 +266,7 @@ namespace ShootOut.Option
         {
             try
             {
-                if (applier.ApplyAvailable(current).IsSucceeded())
+                if (applier.Apply(current).IsSucceeded())
                 {
                     return;
                 }

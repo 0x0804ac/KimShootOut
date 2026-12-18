@@ -111,7 +111,7 @@ namespace ShootOut.Option
         private bool tryRepairLoadedOption(Option loaded, Option current, out Option repaired)
         {
             if (current?.controlOption != null &&
-                !validator.IsValidControlOption(loaded.controlOption))
+                loaded.controlOption?.bindings == null)
             {
                 loaded.controlOption = new ControlOption(current.controlOption);
             }

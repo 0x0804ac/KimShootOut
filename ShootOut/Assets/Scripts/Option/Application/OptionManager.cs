@@ -33,25 +33,20 @@ namespace ShootOut.Option
             LanguageOptionValidator language = new();
             VideoOptionValidator video = new();
             AudioOptionValidator audio = new();
-            ControlOptionValidator control = new(actions);
+            ControlOptionValidator control = new();
             OptionValidator validator = new(language, video, audio, control);
 
             AudioMixer mixer = Resources.Load<AudioMixer>(AUDIO_MIXER);
-            AudioOptionApplier audioApplier = null;
-            if (mixer != null)
+            if (mixer == null)
             {
-                audioApplier = new AudioOptionApplier(audio, mixer);
-            }
-            else
-            {
-                Debug.LogWarning("오디오 믹서가 없으므로 오디오 옵션은 보존하고 나머지 옵션을 적용합니다.");
+                throw new InvalidOperationException($"오디오 믹서 {AUDIO_MIXER}를 불러오지 못했습니다.");
             }
 
             OptionApplier applier = new(
                 validator,
                 new LanguageOptionApplier(language),
                 new VideoOptionApplier(video),
-                audioApplier,
+                new AudioOptionApplier(audio, mixer),
                 new ControlOptionApplier(control, actions));
 
             service = new OptionService(validator, applier, new JsonOptionStore(validator));

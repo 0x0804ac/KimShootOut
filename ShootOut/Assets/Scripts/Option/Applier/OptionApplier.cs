@@ -13,11 +13,6 @@ namespace ShootOut.Option
         private readonly AudioOptionApplier audioOptionApplier;
         private readonly ControlOptionApplier controlOptionApplier;
 
-        /*
-        향후 Audio Mixer 구성이 확정되어 Audio Mixer 에셋이 필수가 되면
-        생성자에서 검사하고
-        Apply와 ApplyAvailable을 Apply로 통합한다.
-        */
         public OptionApplier(
             OptionValidator validator,
             LanguageOptionApplier languageOptionApplier,
@@ -31,28 +26,13 @@ namespace ShootOut.Option
                 ?? throw new ArgumentNullException(nameof(languageOptionApplier));
             this.videoOptionApplier = videoOptionApplier
                 ?? throw new ArgumentNullException(nameof(videoOptionApplier));
-            this.audioOptionApplier = audioOptionApplier;
-                // ?? throw new ArgumentNullException(nameof(audioOptionApplier));
+            this.audioOptionApplier = audioOptionApplier
+                ?? throw new ArgumentNullException(nameof(audioOptionApplier));
             this.controlOptionApplier = controlOptionApplier
                 ?? throw new ArgumentNullException(nameof(controlOptionApplier));
         }
 
-        public bool CanApplyAudio()
-        {
-            return audioOptionApplier != null;
-        }
-
         public OptionApplyResult Apply(Option option)
-        {
-            return apply(option, includeAudio: true);
-        }
-
-        internal OptionApplyResult ApplyAvailable(Option option)
-        {
-            return apply(option, CanApplyAudio());
-        }
-
-        private OptionApplyResult apply(Option option, bool includeAudio)
         {
             if (!validator.TryResolve(option, out Locale locale, out Dictionary<Guid, string> paths))
             {
@@ -62,7 +42,7 @@ namespace ShootOut.Option
             EOptionCategory changed = EOptionCategory.None;
 
             // 믹서 오류가 나면 오디오 외 다른 옵션을 적용 시도하지 않는다.
-            if (includeAudio && !tryApplyAudio(option.audioOption, ref changed))
+            if (!tryApplyAudio(option.audioOption, ref changed))
             {
                 return OptionApplyResult.Applied(EOptionCategory.Audio, changed);
             }
@@ -88,11 +68,6 @@ namespace ShootOut.Option
 
         private bool tryApplyAudio(AudioOption option, ref EOptionCategory changed)
         {
-            if (audioOptionApplier == null)
-            {
-                return false;
-            }
-
             bool succeeded = audioOptionApplier.TryApplyValidated(option, out bool audioChanged);
             if (audioChanged)
             {

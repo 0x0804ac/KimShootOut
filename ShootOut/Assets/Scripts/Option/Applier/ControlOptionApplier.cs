@@ -36,9 +36,10 @@ namespace ShootOut.Option
             return true;
         }
 
-        internal bool ApplyResolved(Dictionary<Guid, string> paths)
+        internal bool ApplyResolved(Dictionary<Guid, string> overrides)
         {
             bool changed = false;
+
             foreach (InputActionMap map in inputActions.actionMaps)
             {
                 var bindings = map.bindings;
@@ -50,15 +51,17 @@ namespace ShootOut.Option
                         continue;
                     }
 
-                    paths.TryGetValue(binding.id, out string path);
-                    if (binding.overridePath == path)
+                    // 사용자 지정 항목이 없으면 기본 바인딩으로 복원한다.
+                    overrides.TryGetValue(binding.id, out string overridePath);
+
+                    if (binding.overridePath == overridePath)
                     {
                         continue;
                     }
 
-                    // 기존 프로세서와 인터랙션은 해당 입력 시스템의 소유로 둔다.
-                    binding.overridePath = path;
+                    binding.overridePath = overridePath;
                     map.ApplyBindingOverride(index, binding);
+
                     changed = true;
                 }
             }
