@@ -1,4 +1,8 @@
-﻿namespace ShootOut.Option
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine.Localization;
+
+namespace ShootOut.Option
 {
     public sealed class OptionValidator
     {
@@ -24,23 +28,31 @@
             AudioOptionValidator audioOptionValidator,
             ControlOptionValidator controlOptionValidator)
         {
-            this.languageOptionValidator = languageOptionValidator;
-            this.videoOptionValidator = videoOptionValidator;
-            this.audioOptionValidator = audioOptionValidator;
-            this.controlOptionValidator = controlOptionValidator;
+            this.languageOptionValidator = languageOptionValidator
+                ?? throw new ArgumentNullException(nameof(languageOptionValidator));
+            this.videoOptionValidator = videoOptionValidator
+                ?? throw new ArgumentNullException(nameof(videoOptionValidator));
+            this.audioOptionValidator = audioOptionValidator
+                ?? throw new ArgumentNullException(nameof(audioOptionValidator));
+            this.controlOptionValidator = controlOptionValidator
+                ?? throw new ArgumentNullException(nameof(controlOptionValidator));
         }
 
         public bool IsValid(Option option)
         {
-            if (option == null)
-            {
-                return false;
-            }
+            return TryResolve(option, out _, out _);
+        }
 
-            return IsValidLanguageOption(option.languageOption) &&
-                IsValidVideoOption(option.videoOption) &&
+        // 전체 검증이 끝나기 전에는 적용기를 실행하지 않는다.
+        internal bool TryResolve(Option option, out Locale locale, out Dictionary<Guid, string> paths)
+        {
+            locale = null;
+            paths = null;
+            return option != null &&
                 IsValidAudioOption(option.audioOption) &&
-                IsValidControlOption(option.controlOption);
+                IsValidVideoOption(option.videoOption) &&
+                languageOptionValidator.TryResolve(option.languageOption, out locale) &&
+                controlOptionValidator.TryResolve(option.controlOption, out paths);
         }
 
         public bool IsValidLanguageOption(LanguageOption option)

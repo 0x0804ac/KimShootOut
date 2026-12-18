@@ -4,15 +4,25 @@ namespace ShootOut.Option
 {
     public static class OptionDefaults
     {
+        private static readonly Option sDefaultOption = new()
+        {
+            languageOption = DefaultLanguageOption(),
+            videoOption = DefaultVideoOption(),
+            audioOption = DefaultAudioOption(),
+            controlOption = DefaultControlOption(),
+        };
+
+        private static readonly Option sInvalidOption = new()
+        {
+            languageOption = InvalidLanguageOption(),
+            videoOption = InvalidVideoOption(),
+            audioOption = InvalidAudioOption(),
+            controlOption = InvalidControlOption(),
+        };
+
         public static Option DefaultOption()
         {
-            return new Option
-            {
-                languageOption = DefaultLanguageOption(),
-                videoOption = DefaultVideoOption(),
-                audioOption = DefaultAudioOption(),
-                controlOption = DefaultControlOption(),
-            };
+            return sDefaultOption.Copy();
         }
 
         public static LanguageOption DefaultLanguageOption()
@@ -37,13 +47,7 @@ namespace ShootOut.Option
 
         public static Option InvalidOption()
         {
-            return new Option
-            {
-                languageOption = InvalidLanguageOption(),
-                videoOption = InvalidVideoOption(),
-                audioOption = InvalidAudioOption(),
-                controlOption = InvalidControlOption(),
-            };
+            return sInvalidOption.Copy();
         }
 
         public static LanguageOption InvalidLanguageOption()

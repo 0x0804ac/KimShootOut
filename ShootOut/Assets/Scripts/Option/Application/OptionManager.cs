@@ -8,7 +8,9 @@ namespace ShootOut.Option
 {
     public sealed class OptionManager
     {
-        public static OptionManager instance;
+        private const string AUDIO_MIXER = "MainMixer";
+
+        public static OptionManager sInstance;
 
         private readonly OptionService service;
 
@@ -23,39 +25,42 @@ namespace ShootOut.Option
             4. 음악과 효과음을 재생하는 각 AudioSource의 Output에 해당 믹서 그룹을 연결합니다.
             그러면 OptionManager에서 다음과 같이 가져올 수 있습니다. 경로는 Resources 폴더를 기준으로 하며 .mixer 확장자는 생략합니다.
             */
-            AudioMixer mixer = Resources.Load<AudioMixer>("MainMixer");
-            if (mixer == null)
+            InputActionAsset actions = InputSystem.actions;
+            if (actions == null)
             {
-                throw new InvalidOperationException("MainMixer를 불러오지 못했습니다.");
+                throw new InvalidOperationException("프로젝트 전역 Input Actions가 필요합니다.");
             }
 
-            InputActionAsset inputActions = InputSystem.actions;
-            if (inputActions == null)
+            LanguageOptionValidator language = new();
+            VideoOptionValidator video = new();
+            AudioOptionValidator audio = new();
+            ControlOptionValidator control = new(actions);
+            OptionValidator validator = new(language, video, audio, control);
+
+            AudioMixer mixer = Resources.Load<AudioMixer>(AUDIO_MIXER);
+            AudioOptionApplier audioApplier = null;
+            if (mixer != null)
             {
-                throw new InvalidOperationException("프로젝트 공용 입력 액션이 설정되지 않았습니다.");
+                audioApplier = new AudioOptionApplier(audio, mixer);
+            }
+            else
+            {
+                Debug.LogWarning("오디오 믹서가 없으므로 오디오 옵션은 보존하고 나머지 옵션을 적용합니다.");
             }
 
-            LanguageOptionValidator languageOptionValidator = new();
-            VideoOptionValidator videoOptionValidator = new();
-            AudioOptionValidator audioOptionValidator = new();
-            ControlOptionValidator controlOptionValidator = new();
-            OptionValidator validator =
-                new(languageOptionValidator, videoOptionValidator, audioOptionValidator, controlOptionValidator);
+            OptionApplier applier = new(
+                validator,
+                new LanguageOptionApplier(language),
+                new VideoOptionApplier(video),
+                audioApplier,
+                new ControlOptionApplier(control, actions));
 
-            LanguageOptionApplier languageOptionApplier = new(languageOptionValidator);
-            VideoOptionApplier videoOptionApplier = new(videoOptionValidator);
-            AudioOptionApplier audioOptionApplier = new(audioOptionValidator, mixer);
-            ControlOptionApplier controlOptionApplier = new(controlOptionValidator, inputActions);
-            OptionApplier applier =
-                new(validator, languageOptionApplier, videoOptionApplier, audioOptionApplier, controlOptionApplier);
-
-            IOptionStore store = new JsonOptionStore(validator);
-            service = new(validator, applier, store);
+            service = new OptionService(validator, applier, new JsonOptionStore(validator));
         }
 
         public static OptionManager GetInstance()
         {
-            return instance;
+            return sInstance ??= new OptionManager();
         }
 
         public Task InitializeAsync()
@@ -68,10 +73,28 @@ namespace ShootOut.Option
             return service;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void createInstance()
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void clearInstance()
         {
-            instance = new OptionManager();
+            // 에디터에서 도메인 재로드를 꺼도 이전 실행의 구독자와 상태를 재사용하지 않는다.
+            sInstance = null;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static async void initializeOnLoadAsync()
+        {
+            try
+            {
+                await GetInstance().InitializeAsync();
+            }
+            catch (OperationCanceledException) when (Application.exitCancellationToken.IsCancellationRequested)
+            {
+                // 종료 중 대기를 취소했다.
+            }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);
+            }
         }
     }
 }

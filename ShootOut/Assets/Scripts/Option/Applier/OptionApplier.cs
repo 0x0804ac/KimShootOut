@@ -1,4 +1,8 @@
-﻿namespace ShootOut.Option
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine.Localization;
+
+namespace ShootOut.Option
 {
     public sealed class OptionApplier
     {
@@ -16,74 +20,79 @@
             AudioOptionApplier audioOptionApplier,
             ControlOptionApplier controlOptionApplier)
         {
-            this.validator = validator;
-            this.languageOptionApplier = languageOptionApplier;
-            this.videoOptionApplier = videoOptionApplier;
+            this.validator = validator
+                ?? throw new ArgumentNullException(nameof(validator));
+            this.languageOptionApplier = languageOptionApplier
+                ?? throw new ArgumentNullException(nameof(languageOptionApplier));
+            this.videoOptionApplier = videoOptionApplier
+                ?? throw new ArgumentNullException(nameof(videoOptionApplier));
             this.audioOptionApplier = audioOptionApplier;
-            this.controlOptionApplier = controlOptionApplier;
+                // ?? throw new ArgumentNullException(nameof(audioOptionApplier));
+            this.controlOptionApplier = controlOptionApplier
+                ?? throw new ArgumentNullException(nameof(controlOptionApplier));
+        }
+
+        public bool CanApplyAudio()
+        {
+            return audioOptionApplier != null;
         }
 
         public OptionApplyResult Apply(Option option)
         {
-            if (!validator.IsValid(option))
+            return apply(option, includeAudio: true);
+        }
+
+        internal OptionApplyResult ApplyAvailable(Option option)
+        {
+            return apply(option, CanApplyAudio());
+        }
+
+        private OptionApplyResult apply(Option option, bool includeAudio)
+        {
+            if (!validator.TryResolve(option, out Locale locale, out Dictionary<Guid, string> paths))
             {
                 return OptionApplyResult.Invalid();
             }
 
-            EOptionCategory failed = EOptionCategory.None;
             EOptionCategory changed = EOptionCategory.None;
 
-            applyCategory(
-                languageOptionApplier,
-                option.languageOption,
-                EOptionCategory.Language,
-                ref failed,
-                ref changed);
-
-            applyCategory(
-                videoOptionApplier,
-                option.videoOption,
-                EOptionCategory.Video,
-                ref failed,
-                ref changed);
-
-            applyCategory(
-                audioOptionApplier,
-                option.audioOption,
-                EOptionCategory.Audio,
-                ref failed,
-                ref changed);
-
-            applyCategory(
-                controlOptionApplier,
-                option.controlOption,
-                EOptionCategory.Control,
-                ref failed,
-                ref changed);
-
-            return OptionApplyResult.Applied(failed, changed);
-        }
-
-        private static void applyCategory<T>(
-            IOptionApplier<T> applier,
-            T option,
-            EOptionCategory category,
-            ref EOptionCategory failed,
-            ref EOptionCategory changed)
-            where T : IOption
-        {
-            bool succeeded = applier.TryApply(
-                option, out bool categoryChanged);
-
-            if (!succeeded)
+            // 믹서 오류가 나면 오디오 외 다른 옵션을 적용 시도하지 않는다.
+            if (includeAudio)
             {
-                failed |= category;
+                if (audioOptionApplier == null)
+                {
+                    return OptionApplyResult.Applied(EOptionCategory.Audio, changed);
+                }
+
+                bool succeeded = audioOptionApplier.TryApplyValidated(option.audioOption, out bool audioChanged);
+                if (audioChanged)
+                {
+                    changed |= EOptionCategory.Audio;
+                }
+
+                if (!succeeded)
+                {
+                    return OptionApplyResult.Applied(EOptionCategory.Audio, changed);
+                }
             }
 
-            if (categoryChanged)
+            if (controlOptionApplier.ApplyResolved(paths))
             {
-                changed |= category;
+                changed |= EOptionCategory.Control;
             }
+
+            if (languageOptionApplier.ApplyResolved(locale))
+            {
+                changed |= EOptionCategory.Language;
+            }
+
+            // 프레임 끝에 처리되는 화면 전환은 마지막에 요청한다.
+            if (videoOptionApplier.ApplyValidated(option.videoOption))
+            {
+                changed |= EOptionCategory.Video;
+            }
+
+            return OptionApplyResult.Applied(EOptionCategory.None, changed);
         }
     }
 }

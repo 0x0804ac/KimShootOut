@@ -2,7 +2,7 @@
 {
     public interface IOptionStore
     {
-        public bool TryLoad(out Option option);
+        public bool TryLoad(out Option option, Option current = null);
         public bool TrySave(Option option);
     }
 }

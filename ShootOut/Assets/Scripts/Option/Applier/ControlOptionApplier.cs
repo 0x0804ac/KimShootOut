@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
 namespace ShootOut.Option
@@ -12,7 +13,8 @@ namespace ShootOut.Option
             ControlOptionValidator validator,
             InputActionAsset inputActions)
         {
-            this.validator = validator ?? throw new ArgumentNullException(nameof(validator));
+            this.validator = validator
+                ?? throw new ArgumentNullException(nameof(validator));
 
             if (inputActions == null)
             {
@@ -25,39 +27,43 @@ namespace ShootOut.Option
         public bool TryApply(ControlOption option, out bool changed)
         {
             changed = false;
-
-            if (!validator.TryResolve(option, out var overrides))
+            if (!validator.TryResolve(option, out Dictionary<Guid, string> paths))
             {
                 return false;
             }
 
+            changed = ApplyResolved(paths);
+            return true;
+        }
+
+        internal bool ApplyResolved(Dictionary<Guid, string> paths)
+        {
+            bool changed = false;
             foreach (InputActionMap map in inputActions.actionMaps)
             {
                 var bindings = map.bindings;
-
-                for (int i = 0; i < bindings.Count; i++)
+                for (int index = 0; index < bindings.Count; index++)
                 {
-                    InputBinding current = bindings[i];
-
-                    overrides.TryGetValue(current.id, out string path);
-
-                    if (current.overridePath == path &&
-                        current.overrideInteractions == null &&
-                        current.overrideProcessors == null)
+                    InputBinding binding = bindings[index];
+                    if (binding.isComposite)
                     {
                         continue;
                     }
 
-                    map.ApplyBindingOverride(i, new InputBinding
+                    paths.TryGetValue(binding.id, out string path);
+                    if (binding.overridePath == path)
                     {
-                        overridePath = path
-                    });
+                        continue;
+                    }
 
+                    // 기존 프로세서와 인터랙션은 해당 입력 시스템의 소유로 둔다.
+                    binding.overridePath = path;
+                    map.ApplyBindingOverride(index, binding);
                     changed = true;
                 }
             }
 
-            return true;
+            return changed;
         }
     }
 }

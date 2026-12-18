@@ -18,7 +18,6 @@ namespace ShootOut.Option
 
         // 서비스의 상태
         private Task initializationTask;
-        private bool isInitialized;
         private bool isApplying;
 
         // 이전 적용본, 새 적용본 순서로 전달
@@ -31,17 +30,10 @@ namespace ShootOut.Option
         {
             this.validator = validator
                 ?? throw new ArgumentNullException(nameof(validator));
-
             this.applier = applier
                 ?? throw new ArgumentNullException(nameof(applier));
-
             this.store = store
                 ?? throw new ArgumentNullException(nameof(store));
-        }
-
-        public bool IsInitialized()
-        {
-            return isInitialized;
         }
 
         public bool IsApplying()
@@ -49,14 +41,14 @@ namespace ShootOut.Option
             return isApplying;
         }
 
-        public OptionDraft CreateDraft()
+        public bool IsInitialized()
         {
-            if (!isInitialized)
-            {
-                throw new InvalidOperationException("옵션 초기화가 완료되지 않았습니다.");
-            }
+            return current != null;
+        }
 
-            return new OptionDraft(current);
+        public bool CanApplyAudio()
+        {
+            return applier.CanApplyAudio();
         }
 
         public Task InitializeAsync()
@@ -65,10 +57,22 @@ namespace ShootOut.Option
                 initializationTask.IsFaulted ||
                 initializationTask.IsCanceled)
             {
-                initializationTask = initializeInternalAsync();
+                initializationTask = initializeInternalAsync(Application.exitCancellationToken);
             }
 
             return initializationTask;
+        }
+
+        public Option GetCurrent()
+        {
+            ensureInitialized();
+            return current.Copy();
+        }
+
+        public OptionDraft CreateDraft()
+        {
+            ensureInitialized();
+            return new OptionDraft(current);
         }
 
         public bool IsValid(Option option)
@@ -96,92 +100,211 @@ namespace ShootOut.Option
             return validator.IsValidControlOption(option);
         }
 
+        public Option Repair(Option option)
+        {
+            // 복구 결과를 확인한 뒤 사용자가 적용할 수 있도록 원본과 분리한다.
+            return validator.Repair(option?.Copy());
+        }
+
+        public bool TryApplyDraft(OptionDraft draft, out bool changed)
+        {
+            return tryApplyOwned(draft?.ToOption(), out changed);
+        }
+
         public bool TryApply(Option option, out bool changed)
         {
+            return tryApplyOwned(option?.Copy(), out changed);
+        }
+
+        public bool TryReload(out bool changed)
+        {
             changed = false;
-            if (isApplying)
+            if (!isReady() || !store.TryLoad(out Option loaded, current))
             {
                 return false;
             }
-            // 전체 검증
-            // 적용 요청
-            // 현재 옵션 갱신
-            // 변경 이벤트 발행
-            // 결과 반환
-            isApplying = false;
-            throw new NotImplementedException();
+
+            if (!CanApplyAudio())
+            {
+                loaded.audioOption = new AudioOption(current.audioOption);
+            }
+
+            return TryApply(loaded, out changed);
         }
 
-        private async Task initializeInternalAsync()
+        public bool TryRestoreDefaults(out bool changed)
         {
-            await waitForLocalizationAsync();
+            changed = false;
+            if (!isReady())
+            {
+                return false;
+            }
 
-            Option loaded = loadOption();
+            Option defaults = OptionDefaults.DefaultOption();
+            if (!CanApplyAudio())
+            {
+                defaults.audioOption = new AudioOption(current.audioOption);
+            }
 
-            applyInitialOption(loaded);
-
-            current = loaded;
-            isInitialized = true;
+            return tryApplyOwned(defaults, out changed);
         }
 
-        private static async Task waitForLocalizationAsync(
-            CancellationToken cancellationToken = default)
+        public bool TryReapplyCurrent()
         {
-            // 취소하려면 await waitForLocalizationAsync(Application.exitCancellationToken);
-            cancellationToken.ThrowIfCancellationRequested();
+            // 외부 미리보기를 취소할 때 현재 확정본을 다시 적용한다.
+            return TryApply(current, out _);
+        }
 
-            AsyncOperationHandle<LocalizationSettings> operation =
-                LocalizationSettings.InitializationOperation;
+        public bool TrySave()
+        {
+            return isReady() && store.TrySave(current.Copy());
+        }
 
+        private async Task initializeInternalAsync(CancellationToken token)
+        {
+            // BeforeSceneLoad 또는 Awake에서 시작해도 첫 Start 이전에 믹서를 변경하지 않는다.
+            await Awaitable.NextFrameAsync(token);
+            AsyncOperationHandle<LocalizationSettings> operation = LocalizationSettings.InitializationOperation;
             while (!operation.IsDone)
             {
-                await Awaitable.NextFrameAsync(cancellationToken);
+                await Awaitable.NextFrameAsync(token);
             }
 
+            token.ThrowIfCancellationRequested();
             if (operation.Status != AsyncOperationStatus.Succeeded)
             {
-                throw new InvalidOperationException(
-                    "Localization 초기화에 실패했습니다.",
-                    operation.OperationException);
-            }
-        }
-
-        private Option loadOption()
-        {
-            if (store.TryLoad(out Option loaded) && loaded != null)
-            {
-                return loaded;
+                throw new InvalidOperationException("Localization 초기화 실패", operation.OperationException);
             }
 
-            Debug.LogWarning("옵션을 불러오지 못했습니다. 옵션 기본값을 사용합니다.");
-
-            return OptionDefaults.DefaultOption();
-        }
-
-        private void applyInitialOption(Option option)
-        {
+            // 파일 읽기 실패 시에도 저장소가 반환한 대체값을 그대로 사용한다.
+            store.TryLoad(out Option loaded);
             isApplying = true;
-
             try
             {
-                OptionApplyResult result = applier.Apply(option);
-
-                if (!result.GetIsValid())
-                {
-                    throw new InvalidOperationException(
-                        "초기 옵션 데이터가 유효하지 않습니다.");
-                }
-
+                OptionApplyResult result = applier.ApplyAvailable(loaded);
                 if (!result.IsSucceeded())
                 {
                     throw new InvalidOperationException(
-                        $"초기 옵션 적용 실패: {result.GetFailedCategories()}");
+                        $"초기 옵션 적용 실패 (유효성 {result.GetIsValid()}, 실패 항목 {result.GetFailedCategories()})");
                 }
+
+                current = loaded.Copy();
             }
             finally
             {
                 isApplying = false;
             }
+        }
+
+        private bool tryApplyOwned(Option candidate, out bool changed)
+        {
+            changed = false;
+            if (!isReady() || candidate == null)
+            {
+                return false;
+            }
+
+            // 믹서가 없을 때 저장된 음량은 유지하며 새 음량 변경 요청은 거부한다.
+            if (!CanApplyAudio() && !current.HasSameAudio(candidate))
+            {
+                return false;
+            }
+
+            isApplying = true;
+            try
+            {
+                if (!tryApplyRuntime(candidate))
+                {
+                    return false;
+                }
+
+                Option previous = current;
+                changed = !previous.HasSameValues(candidate);
+                if (changed)
+                {
+                    current = candidate;
+                    notifyChanged(previous);
+                }
+
+                return true;
+            }
+            finally
+            {
+                isApplying = false;
+            }
+        }
+
+        private bool tryApplyRuntime(Option candidate)
+        {
+            try
+            {
+                OptionApplyResult result = applier.ApplyAvailable(candidate);
+                if (result.IsSucceeded())
+                {
+                    return true;
+                }
+
+                if (!result.IsChanged())
+                {
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                // 예외가 발생한 시점에 일부 항목이 이미 변경됐을 수 있다.
+                Debug.LogException(ex);
+            }
+
+            try
+            {
+                if (applier.ApplyAvailable(current).IsSucceeded())
+                {
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);
+            }
+
+            // 복구 실패 시 동기화되지 않은 값을 저장하지 않도록 재초기화를 요구한다.
+            current = null;
+            initializationTask = null;
+            Debug.LogError("기존 옵션 복구 실패. InitializeAsync()로 다시 초기화하세요.");
+            return false;
+        }
+
+        private void notifyChanged(Option previous)
+        {
+            if (OptionChanged == null)
+            {
+                return;
+            }
+
+            foreach (Action<Option, Option> handler in OptionChanged.GetInvocationList())
+            {
+                try
+                {
+                    handler(previous.Copy(), current.Copy());
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogException(ex);
+                }
+            }
+        }
+
+        private void ensureInitialized()
+        {
+            if (!IsInitialized())
+            {
+                throw new InvalidOperationException("옵션 초기화가 필요합니다.");
+            }
+        }
+
+        private bool isReady()
+        {
+            return IsInitialized() && !isApplying;
         }
     }
 }

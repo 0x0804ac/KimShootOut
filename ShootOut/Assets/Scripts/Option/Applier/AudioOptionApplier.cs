@@ -37,77 +37,48 @@ namespace ShootOut.Option
                 return false;
             }
 
-            return applyVolume(option, out changed);
+            return TryApplyValidated(option, out changed);
         }
 
-        private bool applyVolume(AudioOption option, out bool changed)
+        internal bool TryApplyValidated(AudioOption option, out bool changed)
         {
             changed = false;
-
-            if (!audioMixer.GetFloat(PARAMETER_MUSIC, out float musicVolume) ||
-                !audioMixer.GetFloat(PARAMETER_SFX, out float sfxVolume))
+            if (!audioMixer.GetFloat(PARAMETER_MUSIC, out float oldMusic) ||
+                !audioMixer.GetFloat(PARAMETER_SFX, out float oldSfx))
             {
                 return false;
             }
 
-            bool musicChanged = !isEqualVolume(
-                musicVolume,
-                option.musicVolumePercent,
-                out float newMusicVolume);
-
-            bool sfxChanged = !isEqualVolume(
-                sfxVolume,
-                option.sfxVolumePercent,
-                out float newSfxVolume);
-
-            bool succeeded = true;
-
-            if (musicChanged)
+            float music = toDecibel(option.musicVolumePercent);
+            float sfx = toDecibel(option.sfxVolumePercent);
+            if (!Mathf.Approximately(oldMusic, music))
             {
-                if (audioMixer.SetFloat(
-                    PARAMETER_MUSIC, newMusicVolume)) //AudioMixer.SetFloat()는 Start() 또는 그 이후에 호출해야 함
+                if (!audioMixer.SetFloat(PARAMETER_MUSIC, music))
                 {
-                    changed = true;
+                    return false;
                 }
-                else
-                {
-                    succeeded = false;
-                }
+
+                changed = true;
             }
 
-            if (sfxChanged)
+            if (!Mathf.Approximately(oldSfx, sfx))
             {
-                if (audioMixer.SetFloat(
-                    PARAMETER_SFX, newSfxVolume)) //AudioMixer.SetFloat()는 Start() 또는 그 이후에 호출해야 함
+                if (!audioMixer.SetFloat(PARAMETER_SFX, sfx))
                 {
-                    changed = true;
+                    return false;
                 }
-                else
-                {
-                    succeeded = false;
-                }
+
+                changed = true;
             }
 
-            return succeeded;
+            return true;
         }
 
-        private bool isEqualVolume(
-            float currentVolume,
-            int newPercent,
-            out float newVolume)
+        private static float toDecibel(int percent)
         {
-            newVolume = toDecibel(newPercent);
-            return Mathf.Approximately(currentVolume, newVolume);
-        }
-
-        private float toDecibel(int volume)
-        {
-            if (!validator.IsValidVolume(volume))
-            {
-                return MUTE;
-            }
-
-            return volume == AudioOption.MIN_VOLUME_PERCENT ? MUTE : 20f * Mathf.Log10(volume / 100f);
+            return percent == AudioOption.MIN_VOLUME_PERCENT
+                ? MUTE
+                : 20f * Mathf.Log10((float)percent / AudioOption.MAX_VOLUME_PERCENT);
         }
     }
 }
