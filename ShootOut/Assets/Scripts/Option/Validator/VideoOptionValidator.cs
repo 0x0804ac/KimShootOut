@@ -11,7 +11,7 @@ namespace ShootOut.Option
                 return false;
             }
 
-            if (!isValidScreenMode(option.screenMode))
+            if (!IsValidScreenMode(option.screenMode))
             {
                 return false;
             }
@@ -36,7 +36,7 @@ namespace ShootOut.Option
                 return OptionDefaults.DefaultVideoOption();
             }
 
-            if (!isValidScreenMode(option.screenMode))
+            if (!IsValidScreenMode(option.screenMode))
             {
                 repairScreenMode(option);
             }
@@ -53,7 +53,7 @@ namespace ShootOut.Option
             return option;
         }
 
-        private static bool isValidScreenMode(FullScreenMode mode)
+        internal static bool IsValidScreenMode(FullScreenMode mode)
         {
             switch (mode)
             {

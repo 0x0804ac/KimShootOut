@@ -59,6 +59,10 @@ MonoBehaviour:
     m_Localized: "\uCC3D \uBAA8\uB4DC"
     m_Metadata:
       m_Items: []
+  - m_Id: 27
+    m_Localized: "\uCD5C\uB300\uD654\uB41C \uCC3D"
+    m_Metadata:
+      m_Items: []
   - m_Id: 11
     m_Localized: "\uD574\uC0C1\uB3C4"
     m_Metadata:

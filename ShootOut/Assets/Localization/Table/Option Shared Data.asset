@@ -55,6 +55,10 @@ MonoBehaviour:
     m_Key: Video_DisplayMode_Windowed
     m_Metadata:
       m_Items: []
+  - m_Id: 27
+    m_Key: Video_DisplayMode_Maximized
+    m_Metadata:
+      m_Items: []
   - m_Id: 11
     m_Key: Video_Resolution
     m_Metadata:

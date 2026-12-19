@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ui="UnityEngine.UIElements"
+    xmlns:uie="UnityEditor.UIElements"
+    xsi:noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd"
+>
+    <ui:VisualElement name="language-option-panel" style="flex-grow: 1; justify-content: center; align-items: center; -unity-font: url('../../Fonts/GamjaFlower-Regular.ttf'); -unity-font-definition: initial; font-size: 21px;">
+        <ui:DropdownField name="language-dropdown" label="언어" style="width: 92%; max-width: 460px; min-height: 36px;">
+            <Bindings>
+                <UnityEngine.Localization.LocalizedString property="label" table="Option" entry="Category_Language" />
+            </Bindings>
+        </ui:DropdownField>
+    </ui:VisualElement>
+</ui:UXML>

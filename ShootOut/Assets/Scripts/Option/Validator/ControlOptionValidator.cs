@@ -59,10 +59,7 @@ namespace ShootOut.Option
                 defaults,
                 binding => new ControlBinding(binding));
 
-            if (option.bindings != null)
-            {
-                repairBinding(repaired);
-            }
+            repairBindings(option.bindings, repaired);
 
             option.bindings = repaired;
             return option;
@@ -93,12 +90,12 @@ namespace ShootOut.Option
             overrides = result;
             return true;
         }
-        
-        private void repairBinding(ControlBinding[] bindings)
+
+        private void repairBindings(ControlBinding[] original, ControlBinding[] repaired)
         {
             HashSet<Guid> processed = new();
 
-            foreach (ControlBinding binding in bindings)
+            foreach (ControlBinding binding in original)
             {
                 if (binding == null ||
                     !Guid.TryParseExact(binding.id, GUID_FORMAT, out Guid id) ||
@@ -134,8 +131,8 @@ namespace ShootOut.Option
                     continue;
                 }
 
-                bindings[index].path = binding.path;
-                bindings[index].isDefault = false;
+                repaired[index].path = binding.path;
+                repaired[index].isDefault = false;
             }
         }
 

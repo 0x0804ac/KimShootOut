@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ui="UnityEngine.UIElements"
+    xmlns:uie="UnityEditor.UIElements"
+    xsi:noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd"
+>
+    <ui:VisualElement name="control-option-panel"
+        style="flex-grow: 1; justify-content: center; align-items: center; -unity-font: url('../../Fonts/GamjaFlower-Regular.ttf'); -unity-font-definition: initial; font-size: 21px;">
+        <ui:ScrollView name="control-list" mode="Vertical" horizontal-scroller-visibility="Hidden"
+            style="width: 92%; max-width: 520px; max-height: 80%; flex-grow: 0;" />
+        <ui:Label name="binding-error" style="display: none; width: 92%; max-width: 520px; white-space: normal; color: rgb(255, 201, 144);">
+            <Bindings>
+                <UnityEngine.Localization.LocalizedString property="text" table="Option" entry="Controls_InformKeyRepair" />
+            </Bindings>
+        </ui:Label>
+    </ui:VisualElement>
+</ui:UXML>

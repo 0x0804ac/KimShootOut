@@ -59,6 +59,10 @@ MonoBehaviour:
     m_Localized: Windowed
     m_Metadata:
       m_Items: []
+  - m_Id: 27
+    m_Localized: Maximized window
+    m_Metadata:
+      m_Items: []
   - m_Id: 11
     m_Localized: Resolution
     m_Metadata:
