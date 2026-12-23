@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ui="UnityEngine.UIElements"
+    xsi:noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd"
+>
+    <ui:Button name="cancel-button" text="취소" enabled="false"
+        style="min-width: 120px; min-height: 36px; -unity-font: url('../../Fonts/GamjaFlower-Regular.ttf'); -unity-font-definition: initial; font-size: 21px;">
+        <Bindings>
+            <UnityEngine.Localization.LocalizedString property="text" table="Option" entry="Cancel" />
+        </Bindings>
+    </ui:Button>
+</ui:UXML>

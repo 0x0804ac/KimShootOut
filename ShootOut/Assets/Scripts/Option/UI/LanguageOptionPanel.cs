@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Pseudo;
@@ -10,11 +8,9 @@ using UnityEngine.UIElements;
 
 namespace ShootOut.Option
 {
-    [RequireComponent(typeof(UIDocument))]
-    public sealed class LanguageOptionPanel : MonoBehaviour
+    public sealed class LanguageOptionPanel : OptionView
     {
         private DropdownField dropdown;
-        private OptionDraft draft;
 
         private void OnEnable()
         {
@@ -30,43 +26,25 @@ namespace ShootOut.Option
             StartCoroutine(initialize());
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            StopAllCoroutines();
+            base.OnDisable();
             dropdown?.UnregisterValueChangedCallback(onLanguageChanged);
             dropdown = null;
         }
 
-        public OptionDraft GetDraft()
+        protected override void refresh()
         {
-            return draft;
+            dropdown.SetValueWithoutNotify(GetDraft().languageOption.localeCode);
         }
 
-        public void Bind(OptionDraft draft)
+        protected override void onInitialized()
         {
-            SetDraft(draft ?? throw new ArgumentNullException(nameof(draft)));
-            dropdown?.SetValueWithoutNotify(GetDraft().languageOption.localeCode);
+            StartCoroutine(loadLanguages());
         }
 
-        private void SetDraft(OptionDraft value)
+        private IEnumerator loadLanguages()
         {
-            draft = value;
-        }
-
-        private IEnumerator initialize()
-        {
-            OptionService service = OptionManager.GetInstance().GetService();
-            Task initialization = service.InitializeAsync();
-            while (!initialization.IsCompleted)
-            {
-                yield return null;
-            }
-
-            if (!initialization.IsCompletedSuccessfully)
-            {
-                yield break;
-            }
-
             // 값은 로케일 코드로 유지하고 각 언어의 이름만 해당 언어로 표시한다.
             Dictionary<string, string> names = new();
             foreach (Locale locale in LocalizationSettings.AvailableLocales.Locales)
@@ -95,7 +73,7 @@ namespace ShootOut.Option
             dropdown.choices = new List<string>(names.Keys);
             dropdown.formatListItemCallback = formatLanguage;
             dropdown.formatSelectedValueCallback = formatLanguage;
-            Bind(GetDraft() ?? service.CreateDraft());
+            refresh();
             dropdown.RegisterValueChangedCallback(onLanguageChanged);
             dropdown.SetEnabled(names.Count > 0);
         }

@@ -1,19 +1,14 @@
-﻿using System;
-using System.Collections;
-using System.Threading.Tasks;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace ShootOut.Option
 {
-    [RequireComponent(typeof(UIDocument))]
-    public sealed class AudioOptionPanel : MonoBehaviour
+    public sealed class AudioOptionPanel : OptionView
     {
         [SerializeField] private bool showInputField = true;
 
         private SliderInt musicSlider;
         private SliderInt sfxSlider;
-        private OptionDraft draft;
 
         private void OnEnable()
         {
@@ -31,25 +26,19 @@ namespace ShootOut.Option
             StartCoroutine(initialize());
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            StopAllCoroutines();
+            base.OnDisable();
             musicSlider?.UnregisterValueChangedCallback(onMusicVolumeChanged);
             sfxSlider?.UnregisterValueChangedCallback(onSfxVolumeChanged);
             musicSlider = null;
             sfxSlider = null;
         }
 
-        public OptionDraft GetDraft()
+        protected override void refresh()
         {
-            return draft;
-        }
-
-        public void Bind(OptionDraft draft)
-        {
-            this.draft = draft ?? throw new ArgumentNullException(nameof(draft));
-            musicSlider?.SetValueWithoutNotify(draft.audioOption.musicVolumePercent);
-            sfxSlider?.SetValueWithoutNotify(draft.audioOption.sfxVolumePercent);
+            musicSlider.SetValueWithoutNotify(GetDraft().audioOption.musicVolumePercent);
+            sfxSlider.SetValueWithoutNotify(GetDraft().audioOption.sfxVolumePercent);
         }
 
         private static void prepareSlider(SliderInt slider, bool showInputField)
@@ -60,21 +49,9 @@ namespace ShootOut.Option
             slider.showInputField = showInputField;
         }
 
-        private IEnumerator initialize()
+        protected override void onInitialized()
         {
-            OptionService service = OptionManager.GetInstance().GetService();
-            Task initialization = service.InitializeAsync();
-            while (!initialization.IsCompleted)
-            {
-                yield return null;
-            }
-
-            if (!initialization.IsCompletedSuccessfully)
-            {
-                yield break;
-            }
-
-            Bind(draft ?? service.CreateDraft());
+            refresh();
             musicSlider.RegisterValueChangedCallback(onMusicVolumeChanged);
             sfxSlider.RegisterValueChangedCallback(onSfxVolumeChanged);
             musicSlider.SetEnabled(true);
@@ -85,7 +62,7 @@ namespace ShootOut.Option
         {
             if (evt.target == musicSlider)
             {
-                draft.audioOption.musicVolumePercent = evt.newValue;
+                GetDraft().audioOption.musicVolumePercent = evt.newValue;
             }
         }
 
@@ -93,7 +70,7 @@ namespace ShootOut.Option
         {
             if (evt.target == sfxSlider)
             {
-                draft.audioOption.sfxVolumePercent = evt.newValue;
+                GetDraft().audioOption.sfxVolumePercent = evt.newValue;
             }
         }
     }

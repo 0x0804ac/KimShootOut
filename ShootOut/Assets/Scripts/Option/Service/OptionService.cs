@@ -70,6 +70,27 @@ namespace ShootOut.Option
             return new OptionDraft(current);
         }
 
+        public bool HasChanges(OptionDraft draft)
+        {
+            ensureInitialized();
+            // UI에서 반복해서 비교할 때 옵션과 키 목록을 복사하지 않는다.
+            return draft != null && !current.ValueEquals(
+                draft.languageOption, draft.videoOption, draft.audioOption, draft.controlOption);
+        }
+
+        public void CancelDraft(OptionDraft draft)
+        {
+            ensureInitialized();
+            if (draft == null)
+            {
+                throw new ArgumentNullException(nameof(draft));
+            }
+
+            // 편집 중 다른 곳에서 적용한 변경까지 반영해 최신 확정본으로 되돌린다.
+            draft.AcceptApplied(current);
+            draft.Cancel();
+        }
+
         public bool IsValid(Option option)
         {
             return validator.IsValid(option);

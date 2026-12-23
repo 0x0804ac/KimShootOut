@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ui:UXML
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ui="UnityEngine.UIElements"
+    xsi:noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd"
+>
+    <ui:Template name="LanguageOptionPanel" src="LanguageOptionPanel.uxml" />
+    <ui:Template name="VideoOptionPanel" src="VideoOptionPanel.uxml" />
+    <ui:Template name="AudioOptionPanel" src="AudioOptionPanel.uxml" />
+    <ui:Template name="ControlOptionPanel" src="ControlOptionPanel.uxml" />
+    <ui:Template name="ApplyButton" src="ApplyButton.uxml" />
+    <ui:Template name="CancelButton" src="CancelButton.uxml" />
+    <Style src="../Resources/OptionMenu.uss" />
+
+    <ui:Button name="open-options" text="옵션">
+        <Bindings>
+            <UnityEngine.Localization.LocalizedString property="text" table="Option" entry="Option" />
+        </Bindings>
+    </ui:Button>
+    <ui:VisualElement name="option-window" class="option">
+        <ui:VisualElement name="option-card" class="card">
+            <ui:VisualElement class="option-header">
+                <ui:Label text="옵션" class="heading">
+                    <Bindings>
+                        <UnityEngine.Localization.LocalizedString property="text" table="Option" entry="Option" />
+                    </Bindings>
+                </ui:Label>
+                <ui:Button name="close-options" text="×" />
+            </ui:VisualElement>
+
+            <ui:ScrollView name="option-panel" class="body" mode="Vertical"
+                horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+                <ui:VisualElement name="language-section" class="option-section">
+                    <ui:Label text="언어" class="section-title">
+                        <Bindings>
+                            <UnityEngine.Localization.LocalizedString property="text" table="Option" entry="Category_Language" />
+                        </Bindings>
+                    </ui:Label>
+                    <ui:Instance template="LanguageOptionPanel" />
+                </ui:VisualElement>
+                <ui:VisualElement name="video-section" class="option-section">
+                    <ui:Label text="비디오" class="section-title">
+                        <Bindings>
+                            <UnityEngine.Localization.LocalizedString property="text" table="Option" entry="Category_Video" />
+                        </Bindings>
+                    </ui:Label>
+                    <ui:Instance template="VideoOptionPanel" />
+                </ui:VisualElement>
+                <ui:VisualElement name="audio-section" class="option-section">
+                    <ui:Label text="오디오" class="section-title">
+                        <Bindings>
+                            <UnityEngine.Localization.LocalizedString property="text" table="Option" entry="Category_Audio" />
+                        </Bindings>
+                    </ui:Label>
+                    <ui:Instance template="AudioOptionPanel" />
+                </ui:VisualElement>
+                <ui:VisualElement name="control-section" class="option-section">
+                    <ui:Label text="조작" class="section-title">
+                        <Bindings>
+                            <UnityEngine.Localization.LocalizedString property="text" table="Option" entry="Category_Controls" />
+                        </Bindings>
+                    </ui:Label>
+                    <ui:Instance template="ControlOptionPanel" />
+                </ui:VisualElement>
+            </ui:ScrollView>
+
+            <ui:VisualElement name="button-panel">
+                <ui:Instance template="ApplyButton" class="button-slot" />
+                <ui:Instance template="CancelButton" class="button-slot" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

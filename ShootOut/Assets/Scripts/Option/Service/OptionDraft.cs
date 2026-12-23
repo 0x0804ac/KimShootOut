@@ -11,6 +11,8 @@ namespace ShootOut.Option
         public AudioOption audioOption;
         public ControlOption controlOption;
 
+        internal event Action Reset;
+
         public OptionDraft(Option current)
         {
             if (current == null)
@@ -62,6 +64,7 @@ namespace ShootOut.Option
             videoOption = owned.videoOption;
             audioOption = owned.audioOption;
             controlOption = owned.controlOption;
+            Reset?.Invoke();
         }
     }
 }

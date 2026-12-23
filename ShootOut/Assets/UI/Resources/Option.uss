@@ -1,0 +1,114 @@
+:root {
+}
+
+.content-panel {
+    aspect-ratio: 1;
+    align-self: center;
+    justify-content: space-around;
+    padding-top: 5%;
+    padding-bottom: 5%;
+    flex-grow: 1;
+}
+
+.top-panel {
+    min-height: 10%;
+    flex-shrink: 0;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.option-panel {
+    flex-grow: 1;
+}
+
+.button-panel {
+    min-height: 10%;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.background-dark {
+    background-color: rgb(51, 51, 51);
+}
+
+.background-gray {
+    background-color: rgb(102, 102, 102);
+}
+
+.content-panel > VisualElement {
+    margin-top: 5px;
+    margin-right: 5px;
+    margin-bottom: 5px;
+    margin-left: 5px;
+    padding-top: 5px;
+    padding-right: 5px;
+    padding-bottom: 5px;
+    padding-left: 5px;
+}
+
+.panel-category {
+    width: 100%;
+    max-width: 1000px;
+    padding-top: 16px;
+    padding-right: 0;
+    flex-grow: 1;
+}
+
+.font-title {
+    font-size: 36px;
+    -unity-font-style: bold;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    -unity-text-align: middle-center;
+}
+
+.font-category {
+    font-size: 30px;
+    -unity-font-style: bold;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    -unity-text-align: middle-left;
+}
+
+.font-text Label {
+    font-size: 24px;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    align-self: center;
+    -unity-text-align: middle-left;
+}
+
+.menu-button {
+    aspect-ratio: 1;
+    margin-top: 0;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    padding-top: 5px;
+    padding-right: 5px;
+    padding-bottom: 5px;
+    padding-left: 5px;
+    width: 40px;
+    height: 40px;
+}

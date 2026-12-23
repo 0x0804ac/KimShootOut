@@ -21,10 +21,9 @@ namespace ShootOut.Option
                     binding => binding == null ? null : new ControlBinding(binding));
         }
 
-        // 값 비교는 검증을 마친 두 설정에만 사용한다.
         internal bool ValueEquals(ControlOption other)
         {
-            if (other == null ||
+            if (other?.bindings == null ||
                 bindings.Length != other.bindings.Length)
             {
                 return false;

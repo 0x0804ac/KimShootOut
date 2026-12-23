@@ -24,14 +24,22 @@ namespace ShootOut.Option
             };
         }
 
-        // 값 비교는 검증을 마친 두 설정에만 사용한다.
         internal bool ValueEquals(Option other)
         {
-            return other != null &&
-                languageOption.ValueEquals(other.languageOption) &&
-                videoOption.ValueEquals(other.videoOption) &&
-                audioOption.ValueEquals(other.audioOption) &&
-                controlOption.ValueEquals(other.controlOption);
+            return other != null && ValueEquals(
+                other.languageOption, other.videoOption, other.audioOption, other.controlOption);
+        }
+
+        internal bool ValueEquals(
+            LanguageOption language,
+            VideoOption video,
+            AudioOption audio,
+            ControlOption control)
+        {
+            return languageOption.ValueEquals(language) &&
+                videoOption.ValueEquals(video) &&
+                audioOption.ValueEquals(audio) &&
+                controlOption.ValueEquals(control);
         }
     }
 }

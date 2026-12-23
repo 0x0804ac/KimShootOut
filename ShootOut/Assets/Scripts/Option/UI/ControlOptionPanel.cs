@@ -1,6 +1,4 @@
-using System;
-using System.Collections;
-using System.Threading.Tasks;
+﻿using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -10,12 +8,10 @@ using RebindingOperation = UnityEngine.InputSystem.InputActionRebindingExtension
 
 namespace ShootOut.Option
 {
-    [RequireComponent(typeof(UIDocument))]
-    public sealed class ControlOptionPanel : MonoBehaviour
+    public sealed class ControlOptionPanel : OptionView
     {
         private ScrollView controlList;
         private Label bindingError;
-        private OptionDraft draft;
         private RebindingOperation rebind;
 
         private void OnEnable()
@@ -32,9 +28,9 @@ namespace ShootOut.Option
             StartCoroutine(initialize());
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
-            StopAllCoroutines();
+            base.OnDisable();
             rebind?.Cancel();
             controlList?.Clear();
             controlList = null;
@@ -49,40 +45,14 @@ namespace ShootOut.Option
             }
         }
 
-        public OptionDraft GetDraft()
+        protected override void refresh()
         {
-            return draft;
-        }
-
-        public void Bind(OptionDraft draft)
-        {
-            this.draft = draft ?? throw new ArgumentNullException(nameof(draft));
             rebind?.Cancel();
-            if (controlList == null || bindingError == null)
-            {
-                return;
-            }
-
             controlList.Clear();
             bindingError.style.display = DisplayStyle.None;
-            foreach (ControlBinding binding in draft.controlOption.bindings)
+            foreach (ControlBinding binding in GetDraft().controlOption.bindings)
             {
                 controlList.Add(createRow(binding));
-            }
-        }
-
-        private IEnumerator initialize()
-        {
-            OptionService service = OptionManager.GetInstance().GetService();
-            Task initialization = service.InitializeAsync();
-            while (!initialization.IsCompleted)
-            {
-                yield return null;
-            }
-
-            if (initialization.IsCompletedSuccessfully)
-            {
-                Bind(draft ?? service.CreateDraft());
             }
         }
 
@@ -172,7 +142,7 @@ namespace ShootOut.Option
                 return false;
             }
 
-            foreach (ControlBinding other in draft.controlOption.bindings)
+            foreach (ControlBinding other in GetDraft().controlOption.bindings)
             {
                 if (other != target && !string.IsNullOrWhiteSpace(other.path) &&
                     InputControlPath.Matches(other.path, key))
