@@ -11,8 +11,8 @@ namespace ShootOut.Option
         internal event Action Executed;
 
         protected abstract string GetButtonName();
-
-        protected void OnEnable()
+        /*
+        protected override void OnEnable()
         {
             button = GetComponent<UIDocument>().rootVisualElement.Q<Button>(GetButtonName());
             if (button == null)
@@ -23,7 +23,6 @@ namespace ShootOut.Option
 
             button.SetEnabled(false);
             button.clicked += onClicked;
-            StartCoroutine(initialize());
         }
 
         protected override void OnDisable()
@@ -36,19 +35,53 @@ namespace ShootOut.Option
                 button = null;
             }
         }
-
+        */
         protected void LateUpdate()
         {
-            // 임시본의 필드를 직접 수정하거나 원래 값으로 돌린 경우도 확인한다.
-            if (GetService() != null)
+            if (button != null && GetService() != null)
             {
                 refresh();
             }
         }
 
+        protected override bool tryGetUIElements(VisualElement root)
+        {
+            button = root?.Q<Button>(GetButtonName());
+
+            if (button == null)
+            {
+                Debug.LogError($"{GetButtonName()}이 없습니다.", this);
+                return false;
+            }
+
+            return true;
+        }
+
+        protected override void initializeUI()
+        {
+            base.initializeUI();
+        }
+
+        protected override void registerUIEvents()
+        {
+            button.clicked += onClicked;
+        }
+
+        protected override void unregisterUIEvents()
+        {
+            button.clicked -= onClicked;
+        }
+
+        protected override void clearUIElements()
+        {
+            button.SetEnabled(false);
+            button = null;
+        }
+
         protected override void refresh()
         {
             bool canClick = canExecute();
+
             if (button.enabledSelf != canClick)
             {
                 button.SetEnabled(canClick);
@@ -71,6 +104,8 @@ namespace ShootOut.Option
             }
         }
 
-        protected abstract void execute(OptionService service, OptionDraft draft);
+        protected abstract void execute(
+            OptionService service,
+            OptionDraft draft);
     }
 }

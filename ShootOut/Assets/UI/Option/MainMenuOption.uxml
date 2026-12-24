@@ -15,10 +15,10 @@
                         <UnityEngine.Localization.LocalizedString property="text" table="GUID:765307b2cb648ae4ba9ad1ba5235b298" entry="Id(1)"/>
                     </Bindings>
                 </ui:Label>
-                <ui:Button class="menu-button" style="background-image: url(&quot;project://database/Assets/UI%20Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss?fileID=7433338533053954386&amp;guid=9fdc86f2b63e6254a9e70fe08d5975e0&amp;type=3#check@2x&quot;);"/>
+                <ui:Button name="menu-button" class="menu-button" style="background-image: url(&quot;project://database/Assets/UI%20Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss?fileID=7433338533053954386&amp;guid=9fdc86f2b63e6254a9e70fe08d5975e0&amp;type=3#check@2x&quot;);"/>
             </ui:VisualElement>
             <ui:VisualElement name="option-panel" class="option-panel">
-                <ui:ScrollView>
+                <ui:ScrollView name="option-scroll-view">
                     <ui:VisualElement name="language-category" class="panel-category" style="flex-grow: 1;">
                         <ui:Label text="Label" class="font-category" style="-unity-font-style: bold;">
                             <Bindings>

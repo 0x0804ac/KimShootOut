@@ -10,26 +10,41 @@ namespace ShootOut.Option
 {
     public sealed class LanguageOptionPanel : OptionView
     {
+        private const string LANGUAGE_DROPDOWN = "language-dropdown";
+        private const string LANGUAGE_ENTRY = "Language";
+
         private DropdownField dropdown;
 
-        private void OnEnable()
+        protected override bool tryGetUIElements(VisualElement root)
         {
-            VisualElement root = GetComponent<UIDocument>().rootVisualElement;
-            dropdown = root.Q<DropdownField>("language-dropdown");
+            dropdown = root?.Q<DropdownField>(LANGUAGE_DROPDOWN);
+
             if (dropdown == null)
             {
-                Debug.LogError("언어 선택 드롭다운을 찾을 수 없습니다.", this);
-                return;
+                Debug.LogError($"{LANGUAGE_DROPDOWN}이 없습니다.", this);
+                return false;
             }
 
-            dropdown.SetEnabled(false);
-            StartCoroutine(initialize());
+            return true;
         }
 
-        protected override void OnDisable()
+        protected override void initializeUI()
         {
-            base.OnDisable();
+            dropdown.SetEnabled(false);
+        }
+
+        protected override void registerUIEvents()
+        {
+            StartCoroutine(registerAfterLoading());
+        }
+
+        protected override void unregisterUIEvents()
+        {
             dropdown?.UnregisterValueChangedCallback(onLanguageChanged);
+        }
+
+        protected override void clearUIElements()
+        {
             dropdown = null;
         }
 
@@ -38,15 +53,10 @@ namespace ShootOut.Option
             dropdown.SetValueWithoutNotify(GetDraft().languageOption.localeCode);
         }
 
-        protected override void onInitialized()
-        {
-            StartCoroutine(loadLanguages());
-        }
-
         private IEnumerator loadLanguages()
         {
-            // 값은 로케일 코드로 유지하고 각 언어의 이름만 해당 언어로 표시한다.
             Dictionary<string, string> names = new();
+
             foreach (Locale locale in LocalizationSettings.AvailableLocales.Locales)
             {
                 if (locale == null || locale is PseudoLocale)
@@ -54,28 +64,46 @@ namespace ShootOut.Option
                     continue;
                 }
 
-                var table = LocalizationSettings.StringDatabase.GetTableAsync("Option", locale);
+                var table = LocalizationSettings.StringDatabase
+                    .GetTableAsync(OPTION_TABLE, locale);
+
                 if (!table.IsDone)
                 {
                     yield return table;
                 }
 
-                names[locale.Identifier.Code] = table.Result == null ? null :
-                    table.Result.GetEntry("Language")?.LocalizedValue ?? locale.LocaleName;
+                string localeName = locale.LocaleName;
+                var stringTable = table.Result;
+                names[locale.Identifier.Code] =
+                    stringTable == null ?
+                    localeName : stringTable.GetEntry(LANGUAGE_ENTRY)?.LocalizedValue ?? localeName;
             }
 
             string formatLanguage(string code)
             {
                 return code != null &&
-                    names.TryGetValue(code, out string name) ? name : code;
+                    names.TryGetValue(code, out string name)
+                    ? name : code;
             }
 
             dropdown.choices = new List<string>(names.Keys);
             dropdown.formatListItemCallback = formatLanguage;
             dropdown.formatSelectedValueCallback = formatLanguage;
+        }
+
+        private IEnumerator registerAfterLoading()
+        {
+            yield return loadLanguages();
+
+            if (dropdown.choices.Count == 0)
+            {
+                yield break;
+            }
+
             refresh();
+
             dropdown.RegisterValueChangedCallback(onLanguageChanged);
-            dropdown.SetEnabled(names.Count > 0);
+            dropdown.SetEnabled(true);
         }
 
         private void onLanguageChanged(ChangeEvent<string> evt)

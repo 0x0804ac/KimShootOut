@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -9,17 +7,52 @@ namespace ShootOut.Option
     [RequireComponent(typeof(UIDocument))]
     public abstract class OptionView : MonoBehaviour
     {
-        private OptionDraft draft;
-        private OptionService service;
+        protected const string OPTION_TABLE = "Option";
 
-        protected virtual void OnDisable()
+        private OptionService service;
+        private OptionDraft draft;
+        private bool isInitialized;
+
+        protected void OnEnable()
+        {
+            if (service == null || draft == null)
+            {
+                Debug.LogError("서비스와 임시본 객체가 Bind 되지 않았습니다:", this);
+                return;
+            }
+
+            VisualElement root = GetComponent<UIDocument>().rootVisualElement;
+
+            if (!tryGetUIElements(root))
+            {
+                // Debug.LogError("UI 요소 참조에 실패했습니다:", this);
+                return;
+            }
+
+            draft.Reset += refresh;
+
+            initializeUI();
+            registerUIEvents();
+
+            isInitialized = true;
+        }
+
+        protected void OnDisable()
         {
             StopAllCoroutines();
-            if (service != null)
+
+            if (isInitialized)
             {
                 draft.Reset -= refresh;
-                service = null;
+
+                unregisterUIEvents();
+                clearUIElements();
+
+                isInitialized = false;
             }
+
+            service = null;
+            draft = null;
         }
 
         public OptionDraft GetDraft()
@@ -32,25 +65,12 @@ namespace ShootOut.Option
             return service;
         }
 
-        // 상위 패널이 초기화 전후 어느 시점에든 같은 임시본을 전달할 수 있다.
-        public void Bind(OptionDraft draft)
+        public void Bind(OptionService service, OptionDraft draft)
         {
-            if (draft == null)
-            {
-                throw new ArgumentNullException(nameof(draft));
-            }
-
-            if (service != null)
-            {
-                this.draft.Reset -= refresh;
-            }
-
-            setDraft(draft);
-            if (service != null)
-            {
-                draft.Reset += refresh;
-                refresh();
-            }
+            this.service = service
+                ?? throw new ArgumentNullException(nameof(service));
+            this.draft = draft
+                ?? throw new ArgumentNullException(nameof(draft));
         }
 
         protected void setDraft(OptionDraft value)
@@ -63,41 +83,26 @@ namespace ShootOut.Option
             service = value;
         }
 
-        protected IEnumerator initialize()
-        {
-            OptionManager manager = OptionManager.GetInstance();
-            Task initialization = manager.InitializeAsync();
-            while (!initialization.IsCompleted)
-            {
-                yield return null;
-            }
+        protected abstract bool tryGetUIElements(VisualElement root);
 
-            if (initialization.IsCompletedSuccessfully)
-            {
-                setService(manager.GetService());
-                draft ??= getDocumentDraft();
-                draft.Reset += refresh;
-                onInitialized();
-            }
-        }
-
-        private OptionDraft getDocumentDraft()
-        {
-            // 따로 Bind하지 않으면 같은 UIDocument의 패널과 버튼끼리만 공유한다.
-            foreach (OptionView view in GetComponents<OptionView>())
-            {
-                if (view.draft != null)
-                {
-                    return view.draft;
-                }
-            }
-
-            return service.CreateDraft();
-        }
-
-        protected virtual void onInitialized()
+        protected virtual void initializeUI()
         {
             refresh();
+        }
+
+        protected virtual void registerUIEvents()
+        {
+            // 필요한 경우 구현
+        }
+
+        protected virtual void unregisterUIEvents()
+        {
+            // 필요한 경우 구현
+        }
+
+        protected virtual void clearUIElements()
+        {
+            // 객체 참조 정리
         }
 
         protected abstract void refresh();

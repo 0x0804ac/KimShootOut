@@ -10,46 +10,69 @@ namespace ShootOut.Option
 {
     public sealed class ControlOptionPanel : OptionView
     {
+        internal const string CONTROL_LIST = "control-list";
+        private const string BINDING_ERROR = "binding-error";
+
         private ScrollView controlList;
         private Label bindingError;
         private RebindingOperation rebind;
-
-        private void OnEnable()
-        {
-            VisualElement root = GetComponent<UIDocument>().rootVisualElement;
-            controlList = root.Q<ScrollView>("control-list");
-            bindingError = root.Q<Label>("binding-error");
-            if (controlList == null || bindingError == null)
-            {
-                Debug.LogError("조작 목록 또는 오류 안내 문구를 찾을 수 없습니다.", this);
-                return;
-            }
-
-            StartCoroutine(initialize());
-        }
-
+        /*
         protected override void OnDisable()
         {
-            base.OnDisable();
-            rebind?.Cancel();
-            controlList?.Clear();
-            controlList = null;
-            bindingError = null;
+            cancel();
         }
-
+        */
         private void OnApplicationFocus(bool hasFocus)
         {
             if (!hasFocus)
             {
-                rebind?.Cancel();
+                cancel();
             }
+        }
+
+        protected override bool tryGetUIElements(VisualElement root)
+        {
+            controlList = root?.Q<ScrollView>(CONTROL_LIST);
+            bindingError = root?.Q<Label>(BINDING_ERROR);
+            if (controlList == null || bindingError == null)
+            {
+                Debug.LogError($"{CONTROL_LIST} 또는 {BINDING_ERROR}가 없습니다.", this);
+                return false;
+            }
+
+            return true;
+        }
+        /*
+        protected override void initializeUI()
+        {
+            base.initializeUI();
+        }
+        // refresh()에서 해당 동작이 실행되기 때문에 필요하지 않음
+        protected override void registerUIEvents()
+        {
+            base.registerUIEvents();
+        }
+        */
+        protected override void unregisterUIEvents()
+        {
+            cancel();
+        }
+
+        protected override void clearUIElements()
+        {
+            controlList?.Clear();
+
+            controlList = null;
+            bindingError = null;
         }
 
         protected override void refresh()
         {
-            rebind?.Cancel();
+            cancel();
+
             controlList.Clear();
             bindingError.style.display = DisplayStyle.None;
+
             foreach (ControlBinding binding in GetDraft().controlOption.bindings)
             {
                 controlList.Add(createRow(binding));
@@ -90,21 +113,9 @@ namespace ShootOut.Option
             return row;
         }
 
-        private static void showKey(Button button, string path)
-        {
-            if (string.IsNullOrWhiteSpace(path))
-            {
-                button.SetBinding(nameof(Button.text), new LocalizedString("Option", "Controls_Unassigned"));
-                return;
-            }
-
-            button.ClearBinding(nameof(Button.text));
-            button.text = new InputBinding(path).ToDisplayString(control: InputSystem.FindControl(path));
-        }
-
         private void startRebinding(ControlBinding binding, Button button)
         {
-            rebind?.Cancel();
+            cancel();
             bindingError.style.display = DisplayStyle.None;
             button.SetBinding(nameof(Button.text), new LocalizedString("Option", "Controls_AwaitingInput"));
 
@@ -161,6 +172,23 @@ namespace ShootOut.Option
             target.isDefault = string.Equals(path, original.path, StringComparison.OrdinalIgnoreCase);
             target.path = target.isDefault ? original.path : path;
             return true;
+        }
+
+        private void cancel()
+        {
+            rebind?.Cancel();
+        }
+
+        private static void showKey(Button button, string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                button.SetBinding(nameof(Button.text), new LocalizedString("Option", "Controls_Unassigned"));
+                return;
+            }
+
+            button.ClearBinding(nameof(Button.text));
+            button.text = new InputBinding(path).ToDisplayString(control: InputSystem.FindControl(path));
         }
     }
 }

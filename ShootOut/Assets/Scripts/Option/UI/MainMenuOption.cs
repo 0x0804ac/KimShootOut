@@ -1,42 +1,65 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace ShootOut.Option
 {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(UIDocument))]
-    [RequireComponent(typeof(LanguageOptionPanel), typeof(VideoOptionPanel), typeof(AudioOptionPanel))]
-    [RequireComponent(typeof(ControlOptionPanel), typeof(ApplyButton), typeof(CancelButton))]
-    public class MainMenuOption : MonoBehaviour
+    [RequireComponent(typeof(LanguageOptionPanel),
+                  typeof(VideoOptionPanel),
+                  typeof(AudioOptionPanel))]
+    [RequireComponent(typeof(ControlOptionPanel),
+                  typeof(ApplyButton),
+                  typeof(CancelButton))]
+    public sealed class MainMenuOption : MonoBehaviour
     {
-        private const string CONTENT_PANEL = "content-panel";
+        private const string MAIN_MENU_SCENE = "MainMenu";
         private const string TOP_PANEL = "top-panel";
         private const string OPTION_PANEL = "option-panel";
-        private const string CONTROL_LIST = "control-list";
+        private const string MENU_BUTTON_CLASS = "menu-button";
 
-        private VisualElement panel;
-        private ScrollView optionPanel;
         private Button menuButton;
-        private ApplyButton apply;
-        private CancelButton cancel;
         private OptionView[] views;
+
+        private OptionService service;
+        private OptionDraft draft;
 
         private void OnEnable()
         {
             initializeControls();
             menuButton.clicked += returnToMenu;
-            Show();
+            StartCoroutine(initializeOption());
         }
 
         private void OnDisable()
         {
-            if (panel == null)
+            if (menuButton != null)
             {
-                return;
+                menuButton.clicked -= returnToMenu;
             }
 
-            menuButton.clicked -= returnToMenu;
-            panel = null;
+            // 초기화 중일 경우 중단
+            StopAllCoroutines();
+
+            if (views != null)
+            {
+                foreach (OptionView view in views)
+                {
+                    if (view != null)
+                    {
+                        view.enabled = false;
+                    }
+                }
+            }
+
+            menuButton = null;
+            views = null;
+
+            draft = null;
+            service = null;
         }
 
         public void Show()
@@ -47,36 +70,84 @@ namespace ShootOut.Option
                 OptionDraft draft = service.CreateDraft();
                 foreach (OptionView view in views)
                 {
-                    view.Bind(draft);
+                    view.Bind(service, draft);
                 }
             }
-
-            apply.enabled = true;
-            cancel.enabled = true;
-        }
-
-        private void returnToMenu()
-        {
-            Debug.Log("변경 사항을 적용하지 않고 취소한다. 메인 메뉴 씬으로 이동한다.");
         }
 
         private void initializeControls()
         {
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
-            panel = root.Q(CONTENT_PANEL);
-            VisualElement top = panel.Q(TOP_PANEL);
-            menuButton = top.Q<Button>();
 
-            VisualElement optionPanelParent = panel.Q(OPTION_PANEL);
-            optionPanel = optionPanelParent.Q<ScrollView>();
-            ScrollView controlList = optionPanel.Q<ScrollView>(CONTROL_LIST);
+            VisualElement topPanel = root?.Q(TOP_PANEL);
+            VisualElement optionPanel = root?.Q(OPTION_PANEL);
+
+            menuButton = topPanel?.Q<Button>(className: MENU_BUTTON_CLASS);
+
+            ScrollView optionScrollView = optionPanel?.Q<ScrollView>();
+            ScrollView controlList = optionScrollView?.Q<ScrollView>(ControlOptionPanel.CONTROL_LIST);
+
+            if (menuButton == null ||
+                optionScrollView == null ||
+                controlList == null)
+            {
+                Debug.LogError("메인 메뉴 옵션 UI 요소를 찾을 수 없습니다.", this);
+                return;
+            }
+
+            // menuButton.SetEnabled(true);
+
+            optionScrollView.scrollOffset = Vector2.zero;
+
             controlList.style.maxHeight = StyleKeyword.None;
             controlList.nestedInteractionKind =
                 ScrollView.NestedInteractionKind.ForwardScrolling;
 
-            apply = GetComponent<ApplyButton>();
-            cancel = GetComponent<CancelButton>();
             views = GetComponents<OptionView>();
+        }
+
+        private IEnumerator initializeOption()
+        {
+            OptionManager manager = OptionManager.GetInstance();
+            Task initialization = manager.InitializeAsync();
+
+            // 초기화가 완료될 때까지 대기
+            while (!initialization.IsCompleted)
+            {
+                yield return null;
+            }
+
+            // 초기화 실패 또는 취소
+            if (!initialization.IsCompletedSuccessfully)
+            {
+                yield break;
+            }
+
+            service = manager.GetService();
+            draft = service.CreateDraft();
+
+            foreach (OptionView view in views)
+            {
+                view.Bind(service, draft);
+            }
+            // OptionView의 모든 Bind()가 끝난 이후에 활성화(OnEnable() 호출됨)
+            foreach (OptionView view in views)
+            {
+                view.enabled = true;
+            }
+        }
+
+        private void returnToMenu()
+        {
+            // 중복 클릭 방지 (이 객체를 재사용하려면 다시 활성화 해야 함)
+            menuButton.SetEnabled(false);
+
+            // OnDisable() 호출 유도
+            enabled = false;
+
+            SceneManager.LoadSceneAsync(
+                MAIN_MENU_SCENE,
+                LoadSceneMode.Single);
         }
     }
 }

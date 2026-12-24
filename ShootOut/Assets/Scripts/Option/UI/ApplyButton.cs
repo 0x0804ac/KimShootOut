@@ -4,12 +4,16 @@ namespace ShootOut.Option
 {
     public sealed class ApplyButton : OptionButton
     {
+        private const string APPLY_BUTTON = "apply-button";
+
         protected override string GetButtonName()
         {
-            return "apply-button";
+            return APPLY_BUTTON;
         }
 
-        protected override void execute(OptionService service, OptionDraft draft)
+        protected override void execute(
+            OptionService service,
+            OptionDraft draft)
         {
             if (!service.TryApplyDraft(draft, out bool changed))
             {

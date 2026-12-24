@@ -97,7 +97,11 @@ namespace ShootOut.Option
             {
                 return;
             }
-
+            /*
+            참고로 OnEnable()은 GameObject 또는 MonoBehaviour가 활성화될 때 호출됩니다.
+            VisualElement의 display 속성만 변경하여 화면을 표시하는 구조라면
+            별도의 Show() 메서드에서 초기화를 시작해야 합니다.
+            */
             ensureVisibleSection();
             isOpen = true;
             openButton.style.display = DisplayStyle.None;
@@ -112,7 +116,7 @@ namespace ShootOut.Option
                 OptionDraft draft = service.CreateDraft();
                 foreach (OptionView view in views)
                 {
-                    view.Bind(draft);
+                    view.Bind(service, draft);
                 }
             }
 

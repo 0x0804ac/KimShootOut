@@ -263,7 +263,6 @@ GameObject:
   - component: {fileID: 1276019822}
   - component: {fileID: 1276019821}
   - component: {fileID: 1276019820}
-  - component: {fileID: 1276019819}
   m_Layer: 5
   m_Name: OptionUI
   m_TagString: Untagged
@@ -309,18 +308,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1276019819
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1276019816}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4d02d6eed8049f884dd819ae2698306, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ShootOut.Option.VideoOptionPanel
 --- !u!114 &1276019820
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -328,7 +315,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1276019816}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4d02d6eed8049f884dd819ae2698306, type: 3}
   m_Name: 
@@ -340,7 +327,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1276019816}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 96402428951f30a48b7c19b47984f4e6, type: 3}
   m_Name: 
@@ -352,7 +339,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1276019816}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f5c9f92d05064fc7b047631ed26bd9b8, type: 3}
   m_Name: 
@@ -364,7 +351,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1276019816}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e3d998e6ac754995b2bf0b8f8f0c2d05, type: 3}
   m_Name: 
@@ -376,7 +363,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1276019816}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e1f6e879bf34408eb8733db940e4a07c, type: 3}
   m_Name: 
@@ -389,7 +376,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1276019816}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bcc1c017bb964868bf99f4acf1334651, type: 3}
   m_Name: 

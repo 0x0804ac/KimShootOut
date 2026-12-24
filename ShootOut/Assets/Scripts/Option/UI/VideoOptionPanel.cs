@@ -9,43 +9,16 @@ namespace ShootOut.Option
 {
     public sealed class VideoOptionPanel : OptionView
     {
+        private const string SCREEN_MODE_DROPDOWN = "screen-mode-dropdown";
+        private const string RESOLUTION_DROPDOWN = "resolution-dropdown";
+        private const string EXCLUSIVE_KEY = "Video_DisplayMode_Fullscreen";
+        private const string BORDERLESS_KEY = "Video_DisplayMode_Borderless";
+        private const string WINDOWED_KEY = "Video_DisplayMode_Windowed";
+
         private readonly List<FullScreenMode> screenModes = new();
         private List<Resolution> resolutions = new();
         private DropdownField screenModeDropdown;
         private DropdownField resolutionDropdown;
-
-        private void OnEnable()
-        {
-            VisualElement root = GetComponent<UIDocument>().rootVisualElement;
-            screenModeDropdown = root.Q<DropdownField>("screen-mode-dropdown");
-            resolutionDropdown = root.Q<DropdownField>("resolution-dropdown");
-            if (screenModeDropdown == null || resolutionDropdown == null)
-            {
-                Debug.LogError("화면 모드 또는 해상도 드롭다운을 찾을 수 없습니다.", this);
-                return;
-            }
-
-            screenModeDropdown.SetEnabled(false);
-            resolutionDropdown.SetEnabled(false);
-            StartCoroutine(initialize());
-        }
-
-        protected override void OnDisable()
-        {
-            base.OnDisable();
-            Display.onDisplaysUpdated -= RefreshResolutions;
-            LocalizationSettings.SelectedLocaleChanged -= refreshScreenModes;
-            screenModeDropdown?.UnregisterValueChangedCallback(onScreenModeChanged);
-            resolutionDropdown?.UnregisterValueChangedCallback(onResolutionChanged);
-            screenModeDropdown = null;
-            resolutionDropdown = null;
-        }
-
-        protected override void refresh()
-        {
-            showScreenMode();
-            showResolution();
-        }
 
         public void RefreshResolutions()
         {
@@ -60,20 +33,62 @@ namespace ShootOut.Option
             resolutionDropdown.SetEnabled(resolutions.Count > 0);
         }
 
-        protected override void onInitialized()
+        protected override bool tryGetUIElements(VisualElement root)
         {
+            screenModeDropdown = root?.Q<DropdownField>(SCREEN_MODE_DROPDOWN);
+            resolutionDropdown = root?.Q<DropdownField>(RESOLUTION_DROPDOWN);
+            if (screenModeDropdown == null || resolutionDropdown == null)
+            {
+                Debug.LogError(
+                    $"{SCREEN_MODE_DROPDOWN} 또는 {RESOLUTION_DROPDOWN}이 없습니다.", this);
+                return false;
+            }
+
+            return true;
+        }
+
+        protected override void initializeUI()
+        {
+            screenModeDropdown.SetEnabled(false);
+            resolutionDropdown.SetEnabled(false);
+
             refreshScreenModes(LocalizationSettings.SelectedLocale);
             RefreshResolutions();
+        }
 
+        protected override void registerUIEvents()
+        {
             screenModeDropdown.RegisterValueChangedCallback(onScreenModeChanged);
             resolutionDropdown.RegisterValueChangedCallback(onResolutionChanged);
+
             LocalizationSettings.SelectedLocaleChanged += refreshScreenModes;
             Display.onDisplaysUpdated += RefreshResolutions;
         }
 
+        protected override void unregisterUIEvents()
+        {
+            Display.onDisplaysUpdated -= RefreshResolutions;
+            LocalizationSettings.SelectedLocaleChanged -= refreshScreenModes;
+
+            screenModeDropdown?.UnregisterValueChangedCallback(onScreenModeChanged);
+            resolutionDropdown?.UnregisterValueChangedCallback(onResolutionChanged);
+        }
+
+        protected override void clearUIElements()
+        {
+            screenModeDropdown = null;
+            resolutionDropdown = null;
+        }
+
+        protected override void refresh()
+        {
+            showScreenMode();
+            showResolution();
+        }
+
         private void refreshScreenModes(Locale locale)
         {
-            var table = LocalizationSettings.StringDatabase.GetTable("Option", locale);
+            var table = LocalizationSettings.StringDatabase.GetTable(OPTION_TABLE, locale);
             List<string> choices = new();
             screenModes.Clear();
 
@@ -87,10 +102,10 @@ namespace ShootOut.Option
                 }
             }
 
-            addMode(FullScreenMode.ExclusiveFullScreen, "Video_DisplayMode_Fullscreen");
-            addMode(FullScreenMode.FullScreenWindow, "Video_DisplayMode_Borderless");
-            // addMode(FullScreenMode.MaximizedWindow, "Video_DisplayMode_Maximized");
-            addMode(FullScreenMode.Windowed, "Video_DisplayMode_Windowed");
+            addMode(FullScreenMode.ExclusiveFullScreen, EXCLUSIVE_KEY);
+            addMode(FullScreenMode.FullScreenWindow, BORDERLESS_KEY);
+            // addMode(FullScreenMode.MaximizedWindow, MAXIMIZED_KEY);
+            addMode(FullScreenMode.Windowed, WINDOWED_KEY);
 
             screenModeDropdown.choices = choices;
             showScreenMode();
@@ -107,7 +122,8 @@ namespace ShootOut.Option
         private void showResolution()
         {
             VideoOption video = GetDraft().videoOption;
-            int index = resolutions.FindIndex(r => r.width == video.width && r.height == video.height);
+            int index = resolutions.FindIndex(
+                r => r.width == video.width && r.height == video.height);
 
             // 모니터가 바뀌어 기존 크기가 목록에서 사라져도 임시본은 그대로 둔다.
             resolutionDropdown.SetValueWithoutNotify(
@@ -144,10 +160,15 @@ namespace ShootOut.Option
 
         private static string formatResolution(Resolution resolution)
         {
-            string size = $"{resolution.width} × {resolution.height}";
+            return formatResolution(resolution.width, resolution.height);
             // RefreshRate rate = resolution.refreshRateRatio;
-            // return rate.numerator > 0 && rate.denominator > 0 ? $"{size} ({rate.value:0.##} Hz) : size;
-            return size;
+            /* return rate.numerator > 0 && rate.denominator > 0
+                ? $"{size} ({rate.value:0.##} Hz) : size; */
+        }
+
+        private static string formatResolution(int width, int height)
+        {
+            return $"{width} × {height}";
         }
     }
 }
