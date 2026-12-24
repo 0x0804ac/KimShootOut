@@ -5,7 +5,7 @@ namespace ShootOut.Option
     [Serializable]
     public sealed class Option
     {
-        public const int VERSION = 1;
+        // public int version = 1;
 
         public LanguageOption languageOption;
         public VideoOption videoOption;

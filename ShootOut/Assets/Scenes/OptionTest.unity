@@ -256,7 +256,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1276019818}
   - component: {fileID: 1276019817}
-  - component: {fileID: 1276019826}
+  - component: {fileID: 1276019827}
   - component: {fileID: 1276019825}
   - component: {fileID: 1276019824}
   - component: {fileID: 1276019823}
@@ -394,7 +394,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bcc1c017bb964868bf99f4acf1334651, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShootOut.Option.ApplyButton
---- !u!114 &1276019826
+--- !u!114 &1276019827
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -403,14 +403,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1276019816}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cbacbb13567f4aa09b8662bd6935bd29, type: 3}
+  m_Script: {fileID: 11500000, guid: 3c1d4b256036d9046b023927b94efea4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ShootOut.Option.OptionMenu
-  windowType: 0
-  showLanguage: 0
-  showVideo: 1
-  showAudio: 1
-  showControls: 0
+  m_EditorClassIdentifier: Assembly-CSharp::ShootOut.Option.MainMenuOption
 --- !u!1 &1663267910
 GameObject:
   m_ObjectHideFlags: 0
