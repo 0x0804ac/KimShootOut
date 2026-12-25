@@ -12,6 +12,12 @@ namespace ShootOut.Option
     {
         internal const string CONTROL_LIST = "control-list";
         private const string BINDING_ERROR = "binding-error";
+        private const string ENTRY_AWAITING_INPUT = "Controls_AwaitingInput";
+        private const string ENTRY_UNASSIGNED = "Controls_Unassigned";
+        private const string PATH_KEYBOARD = "<Keyboard>";
+        private const string KEY_ESCAPE = "<Keyboard>/escape";
+
+        [SerializeField] private ControlLabelMap labelMap;
 
         private ScrollView controlList;
         private Label bindingError;
@@ -90,26 +96,26 @@ namespace ShootOut.Option
             label.style.flexGrow = 1;
             label.style.flexShrink = 1;
             label.style.whiteSpace = WhiteSpace.Normal;
-            string key = binding.action switch
+
+            InputAction action =
+                InputSystem.actions.FindAction(binding.action);
+
+            if (labelMap != null &&
+                labelMap.TryGetLabel(action, out LocalizedString localizedLabel))
             {
-                "Gameplay/ChargePower" => "Controls_Binding_ChargePower",
-                "Gameplay/UsePassiveItem" => "Controls_Binding_PassiveItem",
-                "Gameplay/UseActiveItem" => "Controls_Binding_ActiveItem",
-                _ => null
-            };
-            if (key != null)
-            {
-                label.SetBinding(nameof(Label.text), new LocalizedString("Option", key));
+                label.SetBinding(nameof(Label.text), localizedLabel);
             }
 
             Button button = new() { name = $"binding-{binding.id}" };
             button.style.width = 170;
             button.style.minHeight = 36;
+
             showKey(button, binding.path);
             button.clicked += () => startRebinding(binding, button);
 
             row.Add(label);
             row.Add(button);
+
             return row;
         }
 
@@ -117,7 +123,7 @@ namespace ShootOut.Option
         {
             cancel();
             bindingError.style.display = DisplayStyle.None;
-            button.SetBinding(nameof(Button.text), new LocalizedString("Option", "Controls_AwaitingInput"));
+            button.SetBinding(nameof(Button.text), new LocalizedString(OPTION_TABLE, ENTRY_AWAITING_INPUT));
 
             void finish(RebindingOperation operation)
             {
@@ -128,9 +134,9 @@ namespace ShootOut.Option
 
             // 실제 InputAction에 연결하지 않고 입력 경로만 임시본에 전달한다.
             rebind = new RebindingOperation()
-                .WithControlsHavingToMatchPath("<Keyboard>")
+                .WithControlsHavingToMatchPath(PATH_KEYBOARD)
                 .WithExpectedControlType<KeyControl>()
-                .WithCancelingThrough("<Keyboard>/escape")
+                .WithCancelingThrough(KEY_ESCAPE)
                 .WithMatchingEventsBeingSuppressed()
                 .OnApplyBinding((operation, path) =>
                 {
@@ -183,7 +189,7 @@ namespace ShootOut.Option
         {
             if (string.IsNullOrWhiteSpace(path))
             {
-                button.SetBinding(nameof(Button.text), new LocalizedString("Option", "Controls_Unassigned"));
+                button.SetBinding(nameof(Button.text), new LocalizedString(OPTION_TABLE, ENTRY_UNASSIGNED));
                 return;
             }
 

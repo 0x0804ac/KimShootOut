@@ -1,0 +1,43 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:Template name="ApplyButton" src="project://database/Assets/UI/Option/ApplyButton.uxml?fileID=9197481963319205126&amp;guid=180f887023f74c74b042bdbdde114bfc&amp;type=3#ApplyButton"/>
+    <ui:Template name="AudioOptionPanel" src="project://database/Assets/UI/Option/AudioOptionPanel.uxml?fileID=9197481963319205126&amp;guid=7712775808544927b01429bae0ccd695&amp;type=3#AudioOptionPanel"/>
+    <ui:Template name="CancelButton" src="project://database/Assets/UI/Option/CancelButton.uxml?fileID=9197481963319205126&amp;guid=a05a6ea026de4db4a09ddaf061bbb520&amp;type=3#CancelButton"/>
+    <ui:Template name="LanguageOptionPanel" src="project://database/Assets/UI/Option/LanguageOptionPanel.uxml?fileID=9197481963319205126&amp;guid=d4842ad7706975040b14cf4ad04bf4d7&amp;type=3#LanguageOptionPanel"/>
+    <Style src="project://database/Assets/UI/Resources/InGameOption.uss?fileID=7433441132597879392&amp;guid=de0c143bf16cc0447be092c7c11f5972&amp;type=3#InGameOption"/>
+    <ui:VisualElement name="show-option" class="show-option">
+        <ui:Button name="show-button" class="show-button" style="background-image: url(&quot;project://database/Assets/UI%20Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss?fileID=7433338533053954386&amp;guid=9fdc86f2b63e6254a9e70fe08d5975e0&amp;type=3#check@2x&quot;);"/>
+    </ui:VisualElement>
+    <ui:VisualElement name="content-panel" class="content-panel background">
+        <ui:VisualElement name="top-panel" class="top-panel">
+            <ui:Label text="Label" class="font-title">
+                <Bindings>
+                    <UnityEngine.Localization.LocalizedString property="text" table="GUID:765307b2cb648ae4ba9ad1ba5235b298" entry="Id(1)"/>
+                </Bindings>
+            </ui:Label>
+        </ui:VisualElement>
+        <ui:VisualElement name="option-panel" class="option-panel">
+            <ui:ScrollView name="option-scroll-view">
+                <ui:VisualElement name="language-category" class="panel-category" style="flex-grow: 1;">
+                    <ui:Label text="Label" class="font-category" style="-unity-font-style: bold;">
+                        <Bindings>
+                            <UnityEngine.Localization.LocalizedString property="text" table="GUID:765307b2cb648ae4ba9ad1ba5235b298" entry="Id(2)"/>
+                        </Bindings>
+                    </ui:Label>
+                    <ui:Instance template="LanguageOptionPanel" class="font-text"/>
+                </ui:VisualElement>
+                <ui:VisualElement name="audio-category" class="panel-category" style="flex-grow: 1;">
+                    <ui:Label text="Label" class="font-category">
+                        <Bindings>
+                            <UnityEngine.Localization.LocalizedString property="text" table="GUID:765307b2cb648ae4ba9ad1ba5235b298" entry="Id(4)"/>
+                        </Bindings>
+                    </ui:Label>
+                    <ui:Instance template="AudioOptionPanel" class="font-text"/>
+                </ui:VisualElement>
+            </ui:ScrollView>
+        </ui:VisualElement>
+        <ui:VisualElement name="button-panel" class="button-panel">
+            <ui:Instance template="ApplyButton"/>
+            <ui:Instance template="CancelButton"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

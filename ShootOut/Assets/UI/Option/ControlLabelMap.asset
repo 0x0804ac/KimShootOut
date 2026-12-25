@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c235c2b5cc7cb4243b1d2c68db3b6f6a, type: 3}
+  m_Name: ControlLabelMap
+  m_EditorClassIdentifier: Assembly-CSharp::ControlLabelMap
+  entries:
+  - actionReference: {fileID: 5443704789375283088, guid: 4ccbf83683334e31b78606e17a9a2c0e, type: 3}
+    label:
+      m_TableReference:
+        m_TableCollectionName: GUID:765307b2cb648ae4ba9ad1ba5235b298
+      m_TableEntryReference:
+        m_KeyId: 25
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+  - actionReference: {fileID: 8190741317003735507, guid: 4ccbf83683334e31b78606e17a9a2c0e, type: 3}
+    label:
+      m_TableReference:
+        m_TableCollectionName: GUID:765307b2cb648ae4ba9ad1ba5235b298
+      m_TableEntryReference:
+        m_KeyId: 26
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+  - actionReference: {fileID: -7458944436509313472, guid: 4ccbf83683334e31b78606e17a9a2c0e, type: 3}
+    label:
+      m_TableReference:
+        m_TableCollectionName: GUID:765307b2cb648ae4ba9ad1ba5235b298
+      m_TableEntryReference:
+        m_KeyId: 20277928804352
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []

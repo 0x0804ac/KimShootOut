@@ -5,7 +5,7 @@
     <ui:Template name="ControlOptionPanel" src="project://database/Assets/UI/Option/ControlOptionPanel.uxml?fileID=9197481963319205126&amp;guid=602a345258ca29845ad8705e6aca667d&amp;type=3#ControlOptionPanel"/>
     <ui:Template name="LanguageOptionPanel" src="project://database/Assets/UI/Option/LanguageOptionPanel.uxml?fileID=9197481963319205126&amp;guid=d4842ad7706975040b14cf4ad04bf4d7&amp;type=3#LanguageOptionPanel"/>
     <ui:Template name="VideoOptionPanel" src="project://database/Assets/UI/Option/VideoOptionPanel.uxml?fileID=9197481963319205126&amp;guid=4499e74378df4b43bc76ec5f66756654&amp;type=3#VideoOptionPanel"/>
-    <Style src="project://database/Assets/UI/Resources/Option.uss?fileID=7433441132597879392&amp;guid=c8c68a204c0487a4e9e2b2065e214d46&amp;type=3#Option"/>
+    <Style src="project://database/Assets/UI/Resources/MainMenuOption.uss?fileID=7433441132597879392&amp;guid=c8c68a204c0487a4e9e2b2065e214d46&amp;type=3#MainMenuOption"/>
     <ui:VisualElement name="main-panel" class="background-dark" style="flex-grow: 1;">
         <ui:VisualElement name="content-panel" class="content-panel background-gray">
             <ui:VisualElement name="top-panel" class="top-panel">
@@ -15,7 +15,7 @@
                         <UnityEngine.Localization.LocalizedString property="text" table="GUID:765307b2cb648ae4ba9ad1ba5235b298" entry="Id(1)"/>
                     </Bindings>
                 </ui:Label>
-                <ui:Button name="menu-button" class="menu-button" style="background-image: url(&quot;project://database/Assets/UI%20Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss?fileID=7433338533053954386&amp;guid=9fdc86f2b63e6254a9e70fe08d5975e0&amp;type=3#check@2x&quot;);"/>
+                <ui:Button name="menu-button" class="menu-button" style="background-image: url(&quot;project://database/Assets/UI%20Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss?fileID=5866165431930342980&amp;guid=9fdc86f2b63e6254a9e70fe08d5975e0&amp;type=3#Remove@2x&quot;);"/>
             </ui:VisualElement>
             <ui:VisualElement name="option-panel" class="option-panel">
                 <ui:ScrollView name="option-scroll-view">
