@@ -51,6 +51,7 @@ public sealed class PlayerView : MonoBehaviour
     internal void ResetPose()
     {
         visualRoot.localPosition = restPosition;
+        visualRoot.localRotation = Quaternion.identity;
         saving = false;
         landingTime = 0f;
         hands?.ResetReach();
@@ -83,6 +84,16 @@ public sealed class PlayerView : MonoBehaviour
         animator.SetFloat(MoveZ, localMovement.z);
     }
 
+    internal void BeginKeeperMove(Vector3 localDirection, bool jog)
+    {
+        SetMovement(localDirection);
+        if (jog || Mathf.Abs(localDirection.z) > 0.5f)
+        {
+            // Reuse the four-way jog clips for long runs and steps into or out of the goal.
+            animator.CrossFadeInFixedTime(AttackMove, 0.07f);
+        }
+    }
+
     internal void BeginRunUp(Vector3 ballPosition, Vector3 target, float ballRadius)
     {
         Vector3 contact = ballPosition - (target - ballPosition).normalized * ballRadius;
@@ -113,7 +124,7 @@ public sealed class PlayerView : MonoBehaviour
         return new Vector3(local.x - kickContact.x, restPosition.y, local.z - kickContact.y);
     }
 
-    internal void BeginSave(float lateral, float height, bool dive, Vector3 contact)
+    internal void BeginSave(float lateral, float height, bool dive, Vector3 contact, float lift, bool grounded = false)
     {
         if (hands == null)
         {
@@ -121,13 +132,12 @@ public sealed class PlayerView : MonoBehaviour
         }
         hands.SetTarget(contact, transform.right, transform.forward);
         saving = true;
-        jumpHeight = 0f;
+        jumpHeight = lift;
         int state;
         if (dive)
         {
             state = lateral < 0f ? DiveLeft : DiveRight;
             saveContact = 1f;
-            jumpHeight = Mathf.Clamp(height - 1.3f, 0f, 0.8f);
         }
         else if (height < 0.95f)
         {
@@ -137,7 +147,9 @@ public sealed class PlayerView : MonoBehaviour
         else if (height > 1.65f)
         {
             state = BlockHigh;
-            saveContact = Mathf.Lerp(16f, 24f, Mathf.InverseLerp(1.65f, 2.3f, height)) / 82f;
+            // Frame 16 is the last planted frame of the high catch. IK supplies the remaining reach.
+            float frame = grounded ? 16f : Mathf.Lerp(16f, 24f, Mathf.InverseLerp(1.65f, 2.3f, height));
+            saveContact = frame / 82f;
         }
         else
         {
@@ -151,9 +163,22 @@ public sealed class PlayerView : MonoBehaviour
 
     internal void SetSaveProgress(float progress)
     {
+        if (!saving)
+        {
+            return;
+        }
         hands.SetProgress(progress);
         animator.SetFloat(DiveTime, progress * saveContact);
         visualRoot.localPosition = restPosition + Vector3.up * (jumpHeight * progress * (2f - progress));
+    }
+
+    internal void SetClashPose(Vector3 ballPoint, float lean)
+    {
+        hands.SetTarget(ballPoint, transform.right, transform.forward);
+        hands.SetProgress(1f);
+        // Pivot about the hips so a hard shove lifts the feet and the hands stay near the ball.
+        visualRoot.localRotation = Quaternion.Euler(lean, 0f, 0f);
+        visualRoot.localPosition = visualRoot.localRotation * restPosition;
     }
 
     private void LateUpdate()
@@ -162,8 +187,19 @@ public sealed class PlayerView : MonoBehaviour
         {
             landingTime = Mathf.Max(0f, landingTime - Time.deltaTime);
             float t = 1f - landingTime / 0.32f;
-            visualRoot.localPosition = restPosition + Vector3.up * (jumpHeight * (1f - t * t));
+            visualRoot.localRotation = Quaternion.Slerp(visualRoot.localRotation, Quaternion.identity, t);
+            visualRoot.localPosition = visualRoot.localRotation * restPosition + Vector3.up * (jumpHeight * (1f - t * t));
         }
+    }
+
+    internal void BeginLanding(float standingY)
+    {
+        // Transfer the jump height to the visual for landing without dragging the box down with the ball.
+        Vector3 root = transform.position;
+        jumpHeight = Mathf.Max(0f, root.y - standingY);
+        root.y = standingY;
+        transform.position = root;
+        visualRoot.localPosition = visualRoot.localRotation * restPosition + Vector3.up * jumpHeight;
     }
 
     internal void EndTurn()
@@ -173,7 +209,7 @@ public sealed class PlayerView : MonoBehaviour
         {
             saving = false;
             hands.Release();
-            landingTime = jumpHeight > 0f ? 0.32f : 0f;
+            landingTime = 0.32f;
             animator.CrossFadeInFixedTime(KeeperMove, 0.32f);
         }
     }

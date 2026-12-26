@@ -50,12 +50,17 @@ internal sealed class AttackerController : ITypeController
 
         float power = Mathf.PingPong(chargeTime, 1f);
         player.ShowAim(!aimLocked, power);
-        if (charging && command.release)
+        bool expired = round.GetAttackExpired();
+        if (expired || (charging && command.release))
         {
             charging = false;
             if (input.TryGetShotTarget(out Vector3 target))
             {
                 round.Shoot(player, target, power);
+            }
+            else if (expired)
+            {
+                round.Shoot(player, stadium.GetGoalPoint(Vector2.one * 0.5f), power);
             }
         }
     }

@@ -9,6 +9,7 @@ internal interface IPenaltyRound
 {
     bool GetCanShoot();
     bool GetCanDefend();
+    bool GetAttackExpired();
     bool GetBallInFlight();
     void Shoot(PlayerController shooter, Vector3 target, float power);
 }
@@ -24,10 +25,13 @@ public sealed class Referee : GameSystem, IPenaltyRound
         InFlight,
         Defending,
         SaveAttempt,
+        Clash,
+        Knockback,
         PastKeeper,
         Result
     }
 
+    private const int AttackDuration = 20;
     private const int DefenseDuration = 5;
     // The run-up takes ten frames and the planted swing two more at 30 fps.
     private const float RunUpDuration = 10f / 30f;
@@ -50,6 +54,8 @@ public sealed class Referee : GameSystem, IPenaltyRound
     private double runUpStartTime;
     private Vector3 lastBallPosition;
     private readonly SaveAttempt attempt = new SaveAttempt();
+    private readonly GoalClash clash = new GoalClash();
+    private bool saved;
     private float initialDistance;
     private double deadline;
 
@@ -61,6 +67,11 @@ public sealed class Referee : GameSystem, IPenaltyRound
     public bool GetCanShoot()
     {
         return phase == TurnPhase.Aiming;
+    }
+
+    public bool GetAttackExpired()
+    {
+        return GetCanShoot() && Time.timeAsDouble >= deadline;
     }
 
     public bool GetCanDefend()
@@ -106,7 +117,10 @@ public sealed class Referee : GameSystem, IPenaltyRound
         attempt.Reset();
         roster.AssignRoles(attacker, keeper);
         phase = TurnPhase.Aiming;
+        saved = false;
+        deadline = Time.timeAsDouble + AttackDuration;
         hud.ShowTurn(setting.GetStageIndex() + 1, scores[0], scores[1], attacker + 1, keeper + 1, roster.GetLocalRole());
+        hud.SetAttackTime(AttackDuration);
     }
 
     public override void Tick()
@@ -115,7 +129,11 @@ public sealed class Referee : GameSystem, IPenaltyRound
         {
             return;
         }
-        if (phase == TurnPhase.RunUp || phase == TurnPhase.Swing)
+        if (phase == TurnPhase.Aiming)
+        {
+            hud.SetAttackTime(Mathf.Max(0, Mathf.CeilToInt((float)(deadline - Time.timeAsDouble))));
+        }
+        else if (phase == TurnPhase.RunUp || phase == TurnPhase.Swing)
         {
             AdvanceKick();
         }
@@ -126,6 +144,14 @@ public sealed class Referee : GameSystem, IPenaltyRound
         else if (phase == TurnPhase.SaveAttempt)
         {
             AdvanceSave();
+        }
+        else if (phase == TurnPhase.Clash)
+        {
+            AdvanceClash();
+        }
+        else if (phase == TurnPhase.Knockback && clash.TickKnockback())
+        {
+            FinishShot(stadium.CrossedGoalLine(lastBallPosition, stadium.GetBallRigidbody().position));
         }
         if (GetCanShoot() || GetCanDefend())
         {
@@ -142,6 +168,10 @@ public sealed class Referee : GameSystem, IPenaltyRound
         shotTarget = target;
         shotPower = Mathf.Clamp01(power);
         shooter.SetInputActive(false);
+        roster.GetKeeper().SetInputActive(false);
+        roster.GetKeeper().GetView()?.SetMovement(Vector3.zero);
+        hud.HideAttackTime();
+        ShowStatus("Shot committed");
         runUpStartTime = Time.timeAsDouble;
         phase = TurnPhase.RunUp;
         hud.ShowAim(false);
@@ -188,20 +218,29 @@ public sealed class Referee : GameSystem, IPenaltyRound
             return;
         }
 
-        attempt.Hold(stadium.GetBallRigidbody());
+        attempt.BeginApproach(stadium, roster.GetKeeper());
         phase = TurnPhase.Defending;
         deadline = Time.timeAsDouble + DefenseDuration;
         PlayerController goalie = roster.GetKeeper();
         goalie.SetInputActive(true);
         bool local = goalie.GetIsLocal();
-        hud.ShowDefense(stadium, local, DefenseDuration);
-        ShowStatus(local ? "Click a spot in the goal. Hold and release Space to set your reach." :
-            "The goalkeeper is choosing a save.");
+        hud.ShowDefense(local, DefenseDuration);
+        if (attempt.GetCentral())
+        {
+            ShowStatus(local ? "Hold and release Space to set your approach speed. Stay ready to block." :
+                "The goalkeeper is preparing to block.");
+        }
+        else
+        {
+            ShowStatus(local ? "Hold and release Space to set jump power. The keeper follows the shot." :
+                "The goalkeeper is charging a jump.");
+        }
     }
 
     private void AdvanceDefense()
     {
         double remaining = deadline - Time.timeAsDouble;
+        attempt.SetChargeProgress(1f - (float)(remaining / DefenseDuration));
         if (remaining > 0d)
         {
             hud.SetDefenseTime(Mathf.CeilToInt((float)remaining));
@@ -212,33 +251,53 @@ public sealed class Referee : GameSystem, IPenaltyRound
         var goalie = roster.GetKeeper();
         goalie.SetInputActive(false);
         hud.HideDefense();
-        DefenderController defense = roster.GetDefense();
-        attempt.Begin(stadium, goalie, defense, shotTarget, shotPower);
-        cameraAction?.FrameSave(attempt.GetSaved() ? shotTarget : defense.GetTarget(), shotTarget);
+        attempt.Begin(goalie, shotTarget, roster.GetDefensePower());
+        cameraAction?.FrameSave(shotTarget);
         ShowStatus(GetEnergySummary());
     }
 
     private string GetEnergySummary()
     {
         int attack = Mathf.RoundToInt(shotPower * 100f);
-        int defense = Mathf.RoundToInt(roster.GetDefense().GetPower() * 100f);
+        int defense = Mathf.RoundToInt(roster.GetDefensePower() * 100f);
         return $"Shot {attack}%    /    Defense {defense}%";
     }
 
     private void AdvanceSave()
     {
-        if (!attempt.Tick(roster.GetKeeper()))
+        switch (attempt.Tick(roster.GetKeeper()))
         {
-            return;
+            case SaveResult.Rebound:
+                saved = true;
+                FinishShot(false);
+                break;
+            case SaveResult.Clash:
+                phase = TurnPhase.Clash;
+                clash.Begin(roster, stadium, hud, cameraAction);
+                break;
+            case SaveResult.Miss:
+                lastBallPosition = stadium.GetBallRigidbody().position;
+                phase = TurnPhase.PastKeeper;
+                deadline = Time.timeAsDouble + 2d;
+                break;
         }
-        if (attempt.GetSaved())
+    }
+
+    private void AdvanceClash()
+    {
+        SaveResult result = clash.Tick();
+        if (result == SaveResult.Rebound)
         {
+            attempt.Rebound();
+            saved = true;
             FinishShot(false);
-            return;
         }
-        lastBallPosition = stadium.GetBallRigidbody().position;
-        phase = TurnPhase.PastKeeper;
-        deadline = Time.timeAsDouble + 2d;
+        else if (result == SaveResult.Miss)
+        {
+            phase = TurnPhase.Knockback;
+            lastBallPosition = stadium.GetBallRigidbody().position;
+            ShowStatus("Breakthrough!");
+        }
     }
 
     private void ShowStatus(string message)
@@ -252,10 +311,11 @@ public sealed class Referee : GameSystem, IPenaltyRound
         {
             scores[attacker / roster.GetTeamSize()]++;
         }
-        string result = goal ? "Goal!" : attempt.GetSaved() ? "Saved!" : "No goal";
+        string result = goal ? "Goal!" : saved ? "Saved!" : "No goal";
         ShowStatus(result + "     " + GetEnergySummary());
         phase = TurnPhase.Result;
         deadline = Time.timeAsDouble + 0.9d;
+        roster.GetKeeper().GetView()?.BeginLanding(stadium.GetKeeperSpot().y);
         roster.EndTurn();
         cameraAction?.EndShot();
     }
@@ -302,6 +362,8 @@ public sealed class Referee : GameSystem, IPenaltyRound
         if (hud != null)
         {
             hud.HideDefense();
+            hud.HideClash();
+            hud.HideAttackTime();
         }
         if (stadium != null && stadium.GetBallRigidbody() != null)
         {

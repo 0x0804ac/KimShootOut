@@ -5,8 +5,6 @@ internal sealed class DefenderController : ITypeController
     private readonly IPenaltyRound round;
     private readonly Stadium stadium;
     private readonly CanvasUI hud;
-    private Vector2 aim;
-    private bool locked;
     private bool charging;
     private float chargeTime;
     private float power;
@@ -20,8 +18,6 @@ internal sealed class DefenderController : ITypeController
 
     public void Reset()
     {
-        aim = Vector2.one * 0.5f;
-        locked = false;
         charging = false;
         chargeTime = 0f;
         power = 0f;
@@ -29,23 +25,24 @@ internal sealed class DefenderController : ITypeController
 
     public void Tick(PlayerController player, IPlayerInput input)
     {
+        if (round.GetCanShoot())
+        {
+            // The keeper faces the camera during the attack, so use the attacking screen axis.
+            Vector3 center = stadium.GetKeeperSpot();
+            Vector3 across = stadium.GetAcrossGoal();
+            float offset = Vector3.Dot(player.transform.position - center, across);
+            float step = input.ReadKeeperMove(offset) * player.GetSpeed() * Time.deltaTime;
+            float limit = stadium.GetGoalWidth() * 0.5f - 0.55f;
+            player.transform.position = center + across * Mathf.Clamp(offset + step, -limit, limit);
+            return;
+        }
         if (!round.GetCanDefend())
         {
             return;
         }
 
-        DefenseCommand command = input.ReadDefense(locked, chargeTime);
-        if (!locked || command.select)
-        {
-            aim = command.aim;
-        }
-        if (command.select)
-        {
-            locked = true;
-            power = 0f;
-            charging = false;
-        }
-        if (locked && command.startCharge)
+        DefenseCommand command = input.ReadDefense(charging, chargeTime);
+        if (command.startCharge)
         {
             charging = true;
             chargeTime = 0f;
@@ -60,28 +57,11 @@ internal sealed class DefenderController : ITypeController
             }
         }
 
-        hud.SetDefenseAim(aim, GetRadius(), power, locked, charging);
+        hud.SetDefensePower(power, charging);
     }
 
     internal float GetPower()
     {
         return power;
-    }
-
-    internal Vector3 GetTarget()
-    {
-        return stadium.GetGoalPoint(locked ? aim : Vector2.one * 0.5f);
-    }
-
-    internal float GetRadius()
-    {
-        return Mathf.Lerp(0.18f, 1.1f, power);
-    }
-
-    internal bool GetCanSave(Vector3 shotTarget, float shotPower)
-    {
-        Vector3 offset = shotTarget - GetTarget();
-        float radius = GetRadius();
-        return locked && power > 0f && power >= shotPower && offset.sqrMagnitude <= radius * radius;
     }
 }

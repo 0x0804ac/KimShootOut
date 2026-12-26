@@ -48,9 +48,9 @@ public sealed class PlayerPool
         return keeper;
     }
 
-    internal DefenderController GetDefense()
+    internal float GetDefensePower()
     {
-        return defenderHandler;
+        return defenderHandler.GetPower();
     }
 
     internal void Init(IPenaltyRound round, Stadium stadium, CanvasUI hud, MatchSetup setup)
@@ -121,6 +121,12 @@ public sealed class PlayerPool
     {
         attacker.Tick();
         keeper.Tick();
+    }
+
+    internal void SetClashInput(bool active)
+    {
+        attacker.SetInputActive(active);
+        keeper.SetInputActive(active);
     }
 
     internal void EndTurn()

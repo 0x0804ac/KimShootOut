@@ -15,6 +15,7 @@ public sealed class CameraAction : MonoBehaviour
         BallFollow,
         Orbit,
         Defender,
+        Clash,
         Return
     }
 
@@ -42,6 +43,7 @@ public sealed class CameraAction : MonoBehaviour
     private Rigidbody ball;
     private Transform keeper;
     private Pose defenderPose;
+    private float defenderFov;
     private float reachFov;
     private Vector3 forward;
     private Vector3 goalCenter;
@@ -59,6 +61,13 @@ public sealed class CameraAction : MonoBehaviour
     private Pose returnPose;
     private float returnFov;
     private float returnDelay;
+    private Pose clashFrom;
+    private Vector3 clashFocus;
+    private Vector3 clashOffset;
+    private float clashFov;
+    private float pressure;
+    private float pulse;
+    private bool knockback;
 
     private void Awake()
     {
@@ -93,6 +102,7 @@ public sealed class CameraAction : MonoBehaviour
         goalWidth = stadium.GetGoalWidth();
         stadium.GetGoalPost().GetComponentsInChildren(goalPanels);
         defenderPose = ShotCameraMath.GetDefenderPose(aimPose, stadium);
+        defenderFov = aimFov;
         streaming = GetComponent<WorldStreaming>();
         streaming?.SetPreview(defenderPose, aimFov);
         zoomPosition = ShotCameraMath.GetZoomPosition(aimPose.position, ball.position, zoomStopDistance);
@@ -166,10 +176,13 @@ public sealed class CameraAction : MonoBehaviour
                 ApplyOrbit(position);
                 break;
             case Phase.Defender:
-                if (reachFov > aimFov)
+                if (reachFov > defenderFov)
                 {
-                    gameCamera.fieldOfView = Mathf.SmoothStep(aimFov, reachFov, elapsed / 0.32f);
+                    gameCamera.fieldOfView = Mathf.SmoothStep(defenderFov, reachFov, elapsed / 0.32f);
                 }
+                break;
+            case Phase.Clash:
+                ApplyClash(position);
                 break;
             case Phase.Return:
                 ReturnToAim();
@@ -223,9 +236,14 @@ public sealed class CameraAction : MonoBehaviour
         if (previous < pullBackStart && orbitProgress >= pullBackStart)
         {
             // Lock the destination once, just as the camera starts to pull away from the ball.
+            // The keeper may have moved to the other post before the shot.
+            Vector3 end = ballStart + heading * (goalDistance / Mathf.Max(0.01f, Vector3.Dot(heading, forward)));
+            end.y = goalCenter.y;
             defenderPose.position = ShotCameraMath.GetDefenderAnchor(defenderPose.position,
-                goalCenter, goalWidth, forward, keeper.position, position);
-            streaming?.SetPreview(defenderPose, aimFov);
+                goalCenter, goalWidth, forward, keeper.position, end);
+            float required = Mathf.Max(GetRequiredFov(keeper.position, 0.56f), GetRequiredFov(end, 0.30f));
+            defenderFov = Mathf.Clamp(required, aimFov, 90f);
+            streaming?.SetPreview(defenderPose, defenderFov);
         }
         if (orbitProgress >= 0.45f && originalMaterials.Count == 0)
         {
@@ -233,12 +251,12 @@ public sealed class CameraAction : MonoBehaviour
         }
         if (orbitProgress >= 1f)
         {
-            SetView(defenderPose.position, defenderPose.rotation, aimFov);
+            SetView(defenderPose.position, defenderPose.rotation, defenderFov);
             streaming?.ClearPreview();
-            // The selection clock runs at regular speed. Only the ball will be paused.
+            // The charge clock runs at normal speed while SaveAttempt advances the ball slowly.
             slowMotion.Restore();
             elapsed = 0f;
-            reachFov = aimFov;
+            reachFov = defenderFov;
             phase = Phase.Defender;
             DefenderReady?.Invoke();
             return;
@@ -256,10 +274,10 @@ public sealed class CameraAction : MonoBehaviour
         Vector3 eye = center - direction * radius;
         Quaternion track = Quaternion.LookRotation(position + direction * (1f - t) - eye, Vector3.up);
         float settle = ShotCameraMath.GetEase((orbitProgress - 0.55f) / 0.45f);
-        SetView(eye, Quaternion.Slerp(track, defenderPose.rotation, settle), Mathf.Lerp(followFieldOfView, aimFov, settle));
+        SetView(eye, Quaternion.Slerp(track, defenderPose.rotation, settle), Mathf.Lerp(followFieldOfView, defenderFov, settle));
     }
 
-    internal void FrameSave(Vector3 reach, Vector3 shotTarget)
+    internal void FrameSave(Vector3 shotTarget)
     {
         if (phase != Phase.Defender)
         {
@@ -267,16 +285,72 @@ public sealed class CameraAction : MonoBehaviour
         }
 
         // Hold position and orientation. Only widen for a reach outside the original frame.
-        float required = Mathf.Max(GetRequiredFov(reach), GetRequiredFov(shotTarget));
-        reachFov = Mathf.Clamp(required, aimFov, 90f);
+        float required = GetRequiredFov(shotTarget);
+        reachFov = Mathf.Clamp(required, defenderFov, 90f);
         elapsed = 0f;
     }
 
-    private float GetRequiredFov(Vector3 point)
+    private float GetRequiredFov(Vector3 point, float margin = 0.25f)
     {
-        Vector3 local = transform.InverseTransformPoint(point);
-        float halfHeight = Mathf.Max(Mathf.Abs(local.y) + 0.2f, (Mathf.Abs(local.x) + 0.25f) / gameCamera.aspect);
+        Vector3 local = Quaternion.Inverse(defenderPose.rotation) * (point - defenderPose.position);
+        float halfHeight = Mathf.Max(Mathf.Abs(local.y) + 0.2f, (Mathf.Abs(local.x) + margin) / gameCamera.aspect);
         return 2f * Mathf.Atan2(halfHeight, local.z) * Mathf.Rad2Deg;
+    }
+
+    internal void BeginClash(Vector3 contact)
+    {
+        if (phase != Phase.Defender)
+        {
+            return;
+        }
+
+        clashFrom = new Pose(transform.position, transform.rotation);
+        clashFov = gameCamera.fieldOfView;
+        clashFocus = contact + forward * 0.35f;
+        clashFocus.y = Mathf.Lerp(goalCenter.y - 0.14f, contact.y, 0.32f);
+        Vector3 side = Vector3.Cross(Vector3.up, forward);
+        float sign = Vector3.Dot(contact - goalCenter, side) > 0f ? -1f : 1f;
+        clashOffset = side * (3.05f * sign) - forward * 2.25f + Vector3.up * 0.38f;
+        pressure = 0f;
+        pulse = 0f;
+        knockback = false;
+        elapsed = 0f;
+        phase = Phase.Clash;
+    }
+
+    internal void SetClashPressure(float value, float impulse)
+    {
+        pressure = value;
+        pulse = impulse;
+    }
+
+    internal void BeginKnockback()
+    {
+        knockback = true;
+        pulse = 0f;
+    }
+
+    private void ApplyClash(Vector3 ballPoint)
+    {
+        float t = ShotCameraMath.GetEase(elapsed / 0.46f);
+        Vector3 focus = clashFocus;
+        if (knockback)
+        {
+            focus += forward * Vector3.Dot(ballPoint + forward * 0.35f - clashFocus, forward);
+        }
+        Vector3 from = clashFrom.position - clashFocus;
+        Vector3 offset = Vector3.Slerp(Vector3.ProjectOnPlane(from, Vector3.up),
+            Vector3.ProjectOnPlane(clashOffset, Vector3.up), t);
+        offset.y = Mathf.Lerp(from.y, clashOffset.y, t) + 0.47f * Mathf.Sin(t * Mathf.PI);
+        Vector3 eye = focus + offset + Vector3.up * (0.024f * pulse * Mathf.Sin(elapsed * 41f));
+
+        // Turn with the orbit. Easing the rotation a second time would lose the players mid-arc.
+        Vector3 initialLook = clashFrom.position + clashFrom.rotation * Vector3.forward * from.magnitude;
+        Vector3 contact = Vector3.Lerp((keeper.position + ballPoint) * 0.5f, focus, t);
+        Vector3 target = Vector3.Lerp(initialLook, contact, Mathf.Clamp01(t * 2f));
+        Quaternion look = Quaternion.LookRotation(target - eye, Vector3.up);
+        float fov = knockback ? 44f : 40f - Mathf.Abs(pressure) * 2.5f - pulse * 0.65f;
+        SetView(eye, look, Mathf.Lerp(clashFov, fov, t));
     }
 
     private void ShowGoalNet()
@@ -318,7 +392,7 @@ public sealed class CameraAction : MonoBehaviour
         returnPose = new Pose(transform.position, transform.rotation);
         streaming?.SetPreview(aimPose, aimFov);
         returnFov = gameCamera.fieldOfView;
-        returnDelay = phase == Phase.Defender ? SaveHoldDuration : 0f;
+        returnDelay = phase == Phase.Defender || phase == Phase.Clash ? SaveHoldDuration : 0f;
         elapsed = 0f;
         phase = Phase.Return;
     }

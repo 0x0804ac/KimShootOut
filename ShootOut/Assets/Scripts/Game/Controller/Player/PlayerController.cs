@@ -62,7 +62,7 @@ public class PlayerController : MonoBehaviour
     {
         this.role = role;
         this.handler = handler;
-        SetInputActive(role == PlayerRole.Attacker);
+        SetInputActive(role != PlayerRole.Waiting);
         input.BeginTurn();
         transform.SetPositionAndRotation(position, Quaternion.LookRotation(facing));
         view?.SetRole(role, idlePhase);
@@ -90,6 +90,11 @@ public class PlayerController : MonoBehaviour
             Vector3 movement = step > 0f ? (transform.position - previous) / step : Vector3.zero;
             view?.SetMovement(transform.InverseTransformDirection(Vector3.ClampMagnitude(movement, 1f)));
         }
+    }
+
+    internal bool ReadClashTap(float elapsed)
+    {
+        return inputActive && isActiveAndEnabled && input.ReadClashTap(elapsed);
     }
 
     internal void ShowAim(bool selecting, float power)

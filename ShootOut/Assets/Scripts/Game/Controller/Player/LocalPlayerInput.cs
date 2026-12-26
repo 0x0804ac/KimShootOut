@@ -53,12 +53,22 @@ internal sealed class LocalPlayerInput : IPlayerInput, IPlayerInputBinding
         return mouse.TryGetShotTarget(out target);
     }
 
-    public DefenseCommand ReadDefense(bool aimLocked, float chargeTime)
+    public float ReadKeeperMove(float offset)
+    {
+        return inputManager.GetMap<GameInput.PlayerActions>().Move.ReadValue<Vector2>().x;
+    }
+
+    public bool ReadClashTap(float elapsed)
+    {
+        GameInput.PlayerActions input = inputManager.GetMap<GameInput.PlayerActions>();
+        return input.Action.WasPressedThisFrame() ||
+            (input.AimConfirm.WasPressedThisFrame() && hud.GetClashButtonHit(input.Aim.ReadValue<Vector2>()));
+    }
+
+    public DefenseCommand ReadDefense(bool charging, float chargeTime)
     {
         GameInput.PlayerActions input = inputManager.GetMap<GameInput.PlayerActions>();
         DefenseCommand command = default;
-        bool inside = hud.TryGetDefenseAim(input.Aim.ReadValue<Vector2>(), out command.aim);
-        command.select = inside && input.AimConfirm.WasPressedThisFrame();
         command.startCharge = input.Action.WasPressedThisFrame();
         command.release = input.Action.WasReleasedThisFrame();
         return command;

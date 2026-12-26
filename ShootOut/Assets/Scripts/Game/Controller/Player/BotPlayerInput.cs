@@ -8,6 +8,9 @@ internal sealed class BotPlayerInput : IPlayerInput
     private float releaseTime;
     private float reactionTime;
     private bool committed;
+    private float aimDuration;
+    private float keeperOffset;
+    private float nextTap;
 
     internal BotPlayerInput(Stadium stadium)
     {
@@ -21,6 +24,9 @@ internal sealed class BotPlayerInput : IPlayerInput
         releaseTime = 0f;
         reactionTime = 0f;
         committed = false;
+        aimDuration = Random.Range(3.5f, 6f);
+        keeperOffset = Random.Range(-0.25f, 0.25f) * stadium.GetGoalWidth();
+        nextTap = Random.Range(0.18f, 0.34f);
     }
 
     public AttackCommand ReadAttack(bool aimLocked, float chargeTime)
@@ -33,7 +39,7 @@ internal sealed class BotPlayerInput : IPlayerInput
         else
         {
             aimTime += Time.deltaTime;
-            if (aimTime >= 0.6f)
+            if (aimTime >= aimDuration)
             {
                 goalAim = new Vector2(Random.Range(0.08f, 0.92f), Random.Range(0.12f, 0.88f));
                 command.toggleAim = true;
@@ -50,32 +56,39 @@ internal sealed class BotPlayerInput : IPlayerInput
         return true;
     }
 
-    public DefenseCommand ReadDefense(bool aimLocked, float chargeTime)
+    public float ReadKeeperMove(float offset)
+    {
+        return Mathf.Clamp((keeperOffset - offset) * 3f, -0.58f, 0.58f);
+    }
+
+    public bool ReadClashTap(float elapsed)
+    {
+        if (elapsed < nextTap)
+        {
+            return false;
+        }
+        nextTap += Random.Range(0.18f, 0.32f);
+        return true;
+    }
+
+    public DefenseCommand ReadDefense(bool charging, float chargeTime)
     {
         DefenseCommand command = default;
         if (committed)
         {
             return command;
         }
-        if (aimLocked)
+        if (charging)
         {
             command.release = chargeTime >= releaseTime;
             committed = command.release;
             return command;
         }
 
-        command.aim = Vector2.one * 0.5f;
         reactionTime += Time.deltaTime;
         if (reactionTime >= 0.65f)
         {
-            // Estimate the trajectory from the visible ball without reading the attacker's choice.
-            Vector3 offset = stadium.GetBallRigidbody().position - stadium.GetGoalPoint(Vector2.zero);
-            float x = Vector3.Dot(offset, stadium.GetAcrossGoal()) / stadium.GetGoalWidth();
-            float y = offset.y / stadium.GetGoalHeight();
-            command.aim.x = Mathf.Clamp01(0.5f + (x - 0.5f) / 0.75f + Random.Range(-0.12f, 0.12f));
-            command.aim.y = Mathf.Clamp01(y + Random.Range(-0.24f, 0.18f));
             releaseTime = Random.Range(0.4f, 0.98f);
-            command.select = true;
             command.startCharge = true;
         }
         return command;

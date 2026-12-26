@@ -29,7 +29,11 @@ internal static class ShotCameraMath
 
         // For a keeper already near a post, frame their back from the inside.
         // When moving into a wide shot, leave room for the full dive on that half of the goal.
-        if (Mathf.Abs(keeperOffset) > Mathf.Abs(shoulder))
+        if (Mathf.Abs(ballOffset - keeperOffset) > goalWidth * 0.36f)
+        {
+            offset = Mathf.Lerp(keeperOffset, ballOffset, 0.5f);
+        }
+        else if (Mathf.Abs(keeperOffset) > Mathf.Abs(shoulder))
         {
             offset = Mathf.Sign(keeperOffset) * Mathf.Max(goalWidth * 0.25f, Mathf.Abs(keeperOffset) - Mathf.Abs(shoulder));
         }

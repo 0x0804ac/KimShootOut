@@ -11,8 +11,6 @@ internal struct AttackCommand
 
 internal struct DefenseCommand
 {
-    internal Vector2 aim;
-    internal bool select;
     internal bool startCharge;
     internal bool release;
 }
@@ -22,7 +20,9 @@ internal interface IPlayerInput
     void BeginTurn();
     AttackCommand ReadAttack(bool aimLocked, float chargeTime);
     bool TryGetShotTarget(out Vector3 target);
-    DefenseCommand ReadDefense(bool aimLocked, float chargeTime);
+    float ReadKeeperMove(float offset);
+    bool ReadClashTap(float elapsed);
+    DefenseCommand ReadDefense(bool charging, float chargeTime);
 }
 
 internal interface IPlayerInputBinding : IDisposable
