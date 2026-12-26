@@ -1,0 +1,12 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:Template name="AugmentSlot" src="project://database/Assets/UI/Augment/AugmentSlot.uxml?fileID=9197481963319205126&amp;guid=caa98079a1194b542bbc73360018ed7a&amp;type=3#AugmentSlot"/>
+    <ui:VisualElement name="AugmentViewport" enabled="true" picking-mode="Ignore" style="flex-grow: 1; flex-direction: row; display: none;">
+        <ui:VisualElement name="AugmentContainer" picking-mode="Position" style="flex-grow: 1; display: flex;">
+            <ui:Instance template="AugmentSlot" name="AugmentSlot1" style="position: absolute; top: 0; left: 0; right: 732px; bottom: 0; overflow: visible; opacity: 1; flex-basis: auto;"/>
+            <ui:Instance template="AugmentSlot" name="AugmentSlot2" style="position: absolute; top: 0; left: 364px; right: 371px; bottom: 0;"/>
+            <ui:Instance template="AugmentSlot" name="AugmentSlot3" style="position: absolute; left: 66%; height: 553px; width: 368px;"/>
+        </ui:VisualElement>
+        <ui:Button text="Show" name="Show" style="width: 181px; position: absolute; top: 463px; left: 452px; bottom: 43px; right: 447px; align-items: center; -unity-text-align: middle-center; align-self: center;"/>
+    </ui:VisualElement>
+    <ui:VisualElement name="Inventory" style="flex-grow: 1;"/>
+</ui:UXML>

@@ -3,7 +3,7 @@ using System;
 public abstract class Singleton<T>
     where T : Singleton<T>
 {
-    private static Lazy<T> instance = new Lazy<T>(createInstance);
+    protected static Lazy<T> instance = new Lazy<T>(createInstance);
 
     private static T createInstance()
     {

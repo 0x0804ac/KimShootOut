@@ -100,7 +100,7 @@ internal sealed class StageCarousel : IDisposable
             Texture2D image = null;
             if (stage >= 0 && stageImages.Length > 0)
             {
-                image = stageImages[Math.Min(stage, stageImages.Length - 1)];
+                image = stageImages[Math.Min(stage % 3, stageImages.Length - 1)];
             }
             cards[index % cards.Length].Bind(stage, image);
         }

@@ -1,0 +1,72 @@
+msgid ""
+msgstr ""
+"Language: zh_hant\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Select a saved asset in the Project window."
+msgstr "請在專案視窗中選取已儲存的資產。"
+
+msgid "Invalid Addressables address."
+msgstr "Addressables 位址無效。"
+
+msgid "A unique sub-asset name could not be determined."
+msgstr "無法確定唯一的子資產名稱。"
+
+msgid "Missing resources array."
+msgstr "缺少 resources 陣列。"
+
+msgid "Enter a unique group name."
+msgstr "請輸入不重複的群組名稱。"
+
+msgid "Enter a unique key within this group."
+msgstr "請輸入群組內唯一的鍵。"
+
+msgid "Select a .resmeta or .resmetad file."
+msgstr "請選取 .resmeta 或 .resmetad 檔案。"
+
+msgid "Create resource metadata"
+msgstr "建立資源中繼資料"
+
+msgid "Resource Metadata"
+msgstr "資源中繼資料"
+
+msgid "Save changes to this metadata?"
+msgstr "是否儲存中繼資料的變更？"
+
+msgid "Save"
+msgstr "儲存"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Discard changes"
+msgstr "捨棄變更"
+
+msgid "Save metadata"
+msgstr "儲存中繼資料"
+
+msgid "Use Addressables or assets in a Resources folder. Resources load in list order."
+msgstr "請選取已登錄至 Addressables 或位於 Resources 資料夾中的資產。資產會依清單順序載入。"
+
+msgid "Add group"
+msgstr "新增群組"
+
+msgid "Save As"
+msgstr "另存新檔"
+
+msgid "Group name"
+msgstr "群組名稱"
+
+msgid "Remove group"
+msgstr "刪除群組"
+
+msgid "Resource key"
+msgstr "資源鍵"
+
+msgid "Project asset"
+msgstr "專案資產"
+
+msgid "Add to List"
+msgstr "加入清單"

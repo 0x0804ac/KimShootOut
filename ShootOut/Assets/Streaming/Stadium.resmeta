@@ -1,0 +1,19 @@
+{
+    "groups": [
+        {
+            "name": "StandDetail",
+            "resources": [
+                {
+                    "key": "Seats",
+                    "loadKey": "Stadium/StandDetail",
+                    "resource": {
+                        "guid": "e260a5fc06022bc48bcbde1001754574",
+                        "localFileId": 0
+                    },
+                    "assetName": "StandHigh",
+                    "assetPath": "Assets/Streaming/StandHigh.asset"
+                }
+            ]
+        }
+    ]
+}

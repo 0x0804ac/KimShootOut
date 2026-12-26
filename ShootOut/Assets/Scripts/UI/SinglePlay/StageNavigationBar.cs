@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 
-using Utils;
+using ShootOut.Core;
 
 
 internal sealed class StageNavigationBar
@@ -29,7 +29,7 @@ internal sealed class StageNavigationBar
     
     internal void RegisterEvents(Action<int> move)
     {
-        disposables.Add(new UI.ButtonBinding<Scene.SceneData>(back, Scene.Load, new Scene.SceneData("MainMenu")));
+        disposables.Add(new UI.ButtonBinding<SceneData>(back, Scene.Load, new SceneData("MainMenu")));
         disposables.Add(new UI.ButtonBinding<int>(previous, move, -1));
         disposables.Add(new UI.ButtonBinding<int>(next, move, 1));
     }

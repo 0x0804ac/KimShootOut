@@ -1,0 +1,7 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="AugmentSlot" style="flex-grow: 1; position: absolute; top: 89px; left: 41px; height: 323px; width: 288px;">
+        <ui:Image name="Image" style="margin-bottom: 5%; background-color: rgb(180, 180, 180); height: 335px;"/>
+        <ui:Label text="Label" name="Info" style="align-self: center;"/>
+        <ui:Button text="Re-roll" name="Reroll" style="bottom: 0; left: auto; top: auto; right: auto;"/>
+    </ui:VisualElement>
+</ui:UXML>

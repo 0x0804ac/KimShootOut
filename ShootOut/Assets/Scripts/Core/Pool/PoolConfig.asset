@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f863c124f642394b92bf5193bd730ed, type: 3}
+  m_Name: PoolConfig
+  m_EditorClassIdentifier: ShootOut.Core::ShootOut.Core.Pool.PoolConfig
+  entries:
+  - key: Goal
+    prefab: {fileID: 5003131875069416978, guid: 11d7dc5430e048744a03489718401bba, type: 3}
+    defaultCapacity: 1
+  - key: Player
+    prefab: {fileID: 9156260097789075097, guid: 1c320f6c31e8b8841bca2bd7ce996062, type: 3}
+    defaultCapacity: 6

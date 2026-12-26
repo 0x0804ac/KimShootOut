@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UIElements;
-using Utils;
+using ShootOut.Core;
+using ShootOut.Core.Resources;
 
 [RequireComponent(typeof(UIDocument))]
 public sealed class MainMenuUI : GameSystem
@@ -9,7 +10,7 @@ public sealed class MainMenuUI : GameSystem
     private Button singlePlay;
     private Button multiPlay;
 
-    public override void Init(ResourceManager resources)
+    public override void Init(ResourceGroup resources)
     {
         document = GetComponent<UIDocument>();
         document.panelSettings = resources.GetResource<PanelSettings>("MenuPanel");
@@ -39,12 +40,12 @@ public sealed class MainMenuUI : GameSystem
 
     private static void OpenSinglePlay()
     {
-        Scene.Load(new Scene.SceneData("SinglePlay"));
+        Scene.Load(new SceneData("SinglePlay"));
     }
 
     private static void OpenMultiPlay()
     {
-        Scene.Load(new Scene.SceneData("MultiPlay"));
+        Scene.Load(new SceneData("MultiPlay"));
     }
 
     private void OnDisable()

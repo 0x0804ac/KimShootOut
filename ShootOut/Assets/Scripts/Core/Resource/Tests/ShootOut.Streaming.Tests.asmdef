@@ -1,0 +1,5 @@
+{
+    "name": "ShootOut.Streaming.Tests",
+    "references": ["ShootOut.Core"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

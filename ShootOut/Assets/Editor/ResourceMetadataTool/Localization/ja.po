@@ -1,0 +1,72 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Select a saved asset in the Project window."
+msgstr "プロジェクトウィンドウで保存済みのアセットを選択してください。"
+
+msgid "Invalid Addressables address."
+msgstr "Addressables のアドレスが無効です。"
+
+msgid "A unique sub-asset name could not be determined."
+msgstr "一意のサブアセット名を特定できません。"
+
+msgid "Missing resources array."
+msgstr "resources 配列がありません。"
+
+msgid "Enter a unique group name."
+msgstr "重複しないグループ名を入力してください。"
+
+msgid "Enter a unique key within this group."
+msgstr "グループ内で重複しないキーを入力してください。"
+
+msgid "Select a .resmeta or .resmetad file."
+msgstr ".resmeta または .resmetad ファイルを選択してください。"
+
+msgid "Create resource metadata"
+msgstr "リソースメタデータを作成"
+
+msgid "Resource Metadata"
+msgstr "リソースメタデータ"
+
+msgid "Save changes to this metadata?"
+msgstr "メタデータへの変更を保存しますか？"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Discard changes"
+msgstr "変更を破棄"
+
+msgid "Save metadata"
+msgstr "メタデータを保存"
+
+msgid "Use Addressables or assets in a Resources folder. Resources load in list order."
+msgstr "Addressables に登録したアセット、または Resources フォルダー内のアセットを選択してください。リスト順に読み込まれます。"
+
+msgid "Add group"
+msgstr "グループを追加"
+
+msgid "Save As"
+msgstr "名前を付けて保存"
+
+msgid "Group name"
+msgstr "グループ名"
+
+msgid "Remove group"
+msgstr "グループを削除"
+
+msgid "Resource key"
+msgstr "リソースキー"
+
+msgid "Project asset"
+msgstr "プロジェクトアセット"
+
+msgid "Add to List"
+msgstr "リストに追加"

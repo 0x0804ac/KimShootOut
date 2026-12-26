@@ -1,0 +1,8 @@
+{
+    "name": "ShootOut.Editor",
+    "references": [
+        "ShootOut.Core",
+        "Unity.Addressables.Editor"
+    ],
+    "includePlatforms": [ "Editor" ]
+}

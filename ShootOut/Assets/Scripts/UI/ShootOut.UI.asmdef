@@ -2,10 +2,7 @@
     "name": "ShootOut.UI",
     "references": [
         "ShootOut.Core",
-        "ShootOut.Resources",
-        "ShootOut.Singleton",
-        "ShootOut.GameLoop",
-        "ResourceMetadataTool.Runtime",
+        "ShootOut.Game",
         "Unity.InputSystem"
     ]
 }

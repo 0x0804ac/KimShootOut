@@ -1,0 +1,8 @@
+{
+    "name": "ShootOut.Game",
+    "references": [
+        "ShootOut.Core",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ]
+}

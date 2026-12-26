@@ -1,6 +1,8 @@
 {
   "name": "ShootOut.Core",
   "references": [
-
+    "Unity.InputSystem",
+    "Unity.Addressables",
+    "Unity.ResourceManager"
   ]
 }

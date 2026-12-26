@@ -1,11 +1,11 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
-using Utils;
+using ShootOut.Core;
+using ShootOut.Core.Resources;
 
 [RequireComponent(typeof(UIDocument))]
 public sealed class SinglePlayUI : MonoBehaviour
@@ -22,7 +22,7 @@ public sealed class SinglePlayUI : MonoBehaviour
     private TextAsset stageCardMetadata;
 
     private readonly StageSelection selection = new StageSelection(0, 0);
-    private readonly List<ResourceLease<Texture2D>> imageLeases = new();
+    private ResourceGroupLease stageImages;
     private StageNavigationBar navigation;
     private StageCarousel carousel;
     private VisualElement root;
@@ -62,25 +62,17 @@ public sealed class SinglePlayUI : MonoBehaviour
             return;
         }
 
+        var manager = ResourceManager.GetInstance();
         try
         {
-            ResourceManager manager = ResourceManager.GetInstance();
-            await manager.UseCatalogAsync(stageCardMetadata, cancellation);
-            cancellation.ThrowIfCancellationRequested();
-            var rows = manager.GetGroupResources(STAGE_IMAGE_GROUP);
-            var images = new Texture2D[rows.Count];
-            for (int i = 0; i < rows.Count; i++)
+            var lease = await manager.AcquireGroupAsync(stageCardMetadata, STAGE_IMAGE_GROUP, cancellation);
+            if (carousel != view)
             {
-                var lease = await manager.AcquireResourceAsync<Texture2D>(STAGE_IMAGE_GROUP, rows[i].key);
-                if (carousel != view)
-                {
-                    lease.Dispose();
-                    return;
-                }
-                imageLeases.Add(lease);
-                images[i] = lease.GetValue();
+                lease.Dispose();
+                return;
             }
-            view.SetImages(images);
+            stageImages = lease;
+            view.SetImages(lease.GetGroup().GetResources<Texture2D>());
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
@@ -97,11 +89,11 @@ public sealed class SinglePlayUI : MonoBehaviour
 
     private void releaseStageImages()
     {
-        foreach (var lease in imageLeases)
+        if (stageImages != null)
         {
-            lease.Dispose();
+            stageImages.Dispose();
+            stageImages = null;
         }
-        imageLeases.Clear();
     }
 
     public void SetStages(int count, int selectedIndex)
@@ -170,7 +162,7 @@ public sealed class SinglePlayUI : MonoBehaviour
         loading = true;
         GameSetting.SelectSinglePlayStage(selection.GetIndex());
         root.SetEnabled(false);
-        Scene.Load(new Scene.SceneData("Test"));
+        Scene.Load(new SceneData("Test"));
     }
 
     private void showSelection()

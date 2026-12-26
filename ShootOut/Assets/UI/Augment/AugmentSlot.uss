@@ -1,0 +1,11 @@
+.parent-container 
+{
+	flex-direction: row;
+	width: 100%;
+}
+
+.one-third-column
+{
+	flex-grow: 1;
+	flex-basis: 0;
+}
