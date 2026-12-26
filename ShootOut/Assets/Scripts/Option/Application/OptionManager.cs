@@ -8,7 +8,7 @@ namespace ShootOut.Option
 {
     public sealed class OptionManager
     {
-        private const string AUDIO_MIXER = "TestMixer";
+        private const string AUDIO_MIXER = "MainMixer";
 
         public static OptionManager sInstance;
 
@@ -16,13 +16,6 @@ namespace ShootOut.Option
 
         private OptionManager()
         {
-            /*
-            // 프로젝트에 Audio Mixer가 없을 경우
-            1. Project 창에서 Assets/Audio/Resources 폴더를 만들고, 그 안에 Audio Mixer를 생성합니다.
-            2. 믹서에 Music과 SFX 그룹을 만들고, 각 그룹의 Volume을 우클릭해 Expose … to script를 선택합니다.
-            3. 믹서의 Exposed Parameters에서 이름을 각각 MusicVolume, SFXVolume으로 지정합니다. 현재 AudioOptionApplier가 사용하는 이름입니다.
-            4. 음악과 효과음을 재생하는 각 AudioSource의 Output에 해당 믹서 그룹을 연결합니다.
-            */
             InputActionAsset actions = InputSystem.actions;
             if (actions == null)
             {

@@ -96,7 +96,7 @@ namespace ShootOut.Option
 
         private static bool isValidResolution(VideoOption option)
         {
-            DisplayInfo display = Screen.mainWindowDisplayInfo;
+            var display = VideoOption.GetDisplaySize();
             int width = option.width;
             int height = option.height;
             return isValidDimension(width, display.width) &&
@@ -135,7 +135,7 @@ namespace ShootOut.Option
                 return (width, height);
             }
 
-            DisplayInfo display = Screen.mainWindowDisplayInfo;
+            var display = VideoOption.GetDisplaySize();
             if (display.width <= 0 || display.height <= 0)
             {
                 return (fallback.width, fallback.height);
@@ -203,7 +203,7 @@ namespace ShootOut.Option
 
         private static void repairResolution(VideoOption option)
         {
-            DisplayInfo display = Screen.mainWindowDisplayInfo;
+            var display = VideoOption.GetDisplaySize();
 
             if (!isValidDimension(option.width, display.width))
             {

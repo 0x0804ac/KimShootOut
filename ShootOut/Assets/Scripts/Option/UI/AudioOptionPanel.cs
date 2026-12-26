@@ -31,13 +31,13 @@ namespace ShootOut.Option
             prepareSlider(musicSlider, showInputField);
             prepareSlider(sfxSlider, showInputField);
 
-            refresh();
+            refreshIfBound();
         }
 
         protected override void registerUIEvents()
         {
-            musicSlider.RegisterValueChangedCallback(onMusicVolumeChanged);
-            sfxSlider.RegisterValueChangedCallback(onSfxVolumeChanged);
+            musicSlider.RegisterValueChangedCallback(onVolumeChanged);
+            sfxSlider.RegisterValueChangedCallback(onVolumeChanged);
 
             musicSlider.SetEnabled(true);
             sfxSlider.SetEnabled(true);
@@ -45,8 +45,8 @@ namespace ShootOut.Option
 
         protected override void unregisterUIEvents()
         {
-            musicSlider?.UnregisterValueChangedCallback(onMusicVolumeChanged);
-            sfxSlider?.UnregisterValueChangedCallback(onSfxVolumeChanged);
+            musicSlider?.UnregisterValueChangedCallback(onVolumeChanged);
+            sfxSlider?.UnregisterValueChangedCallback(onVolumeChanged);
         }
 
         protected override void clearUIElements()
@@ -63,19 +63,16 @@ namespace ShootOut.Option
                 GetDraft().audioOption.sfxVolumePercent);
         }
 
-        private void onMusicVolumeChanged(ChangeEvent<int> evt)
+        private void onVolumeChanged(ChangeEvent<int> evt)
         {
-            if (evt.target == musicSlider)
+            if (GetDraft() == null || (evt.target != musicSlider && evt.target != sfxSlider))
             {
-                GetDraft().audioOption.musicVolumePercent = evt.newValue;
+                return;
             }
-        }
 
-        private void onSfxVolumeChanged(ChangeEvent<int> evt)
-        {
-            if (evt.target == sfxSlider)
+            if (!GetService().TryPreviewAudio(GetDraft(), musicSlider.value, sfxSlider.value))
             {
-                GetDraft().audioOption.sfxVolumePercent = evt.newValue;
+                refresh();
             }
         }
 

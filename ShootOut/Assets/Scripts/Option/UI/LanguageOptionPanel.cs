@@ -100,7 +100,8 @@ namespace ShootOut.Option
                 yield break;
             }
 
-            refresh();
+            // 목록을 불러오는 동안 창이 닫혔을 수 있다.
+            refreshIfBound();
 
             dropdown.RegisterValueChangedCallback(onLanguageChanged);
             dropdown.SetEnabled(true);
@@ -108,9 +109,11 @@ namespace ShootOut.Option
 
         private void onLanguageChanged(ChangeEvent<string> evt)
         {
-            if (dropdown.choices.Contains(evt.newValue))
+            if (GetDraft() != null && evt.target == dropdown &&
+                (!dropdown.choices.Contains(evt.newValue) ||
+                 !GetService().TryPreviewLanguage(GetDraft(), evt.newValue)))
             {
-                GetDraft().languageOption.localeCode = evt.newValue;
+                refresh();
             }
         }
     }

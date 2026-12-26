@@ -15,44 +15,28 @@ namespace ShootOut.Option
 
         protected void OnEnable()
         {
-            if (service == null || draft == null)
-            {
-                Debug.LogError("서비스와 임시본 객체가 Bind 되지 않았습니다:", this);
-                return;
-            }
-
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
-
             if (!tryGetUIElements(root))
             {
-                // Debug.LogError("UI 요소 참조에 실패했습니다:", this);
                 return;
             }
 
-            draft.Reset += refresh;
-
+            isInitialized = true;
             initializeUI();
             registerUIEvents();
-
-            isInitialized = true;
         }
 
         protected void OnDisable()
         {
             StopAllCoroutines();
+            Unbind();
 
             if (isInitialized)
             {
-                draft.Reset -= refresh;
-
                 unregisterUIEvents();
                 clearUIElements();
-
                 isInitialized = false;
             }
-
-            service = null;
-            draft = null;
         }
 
         public OptionDraft GetDraft()
@@ -67,27 +51,47 @@ namespace ShootOut.Option
 
         public void Bind(OptionService service, OptionDraft draft)
         {
-            this.service = service
-                ?? throw new ArgumentNullException(nameof(service));
-            this.draft = draft
-                ?? throw new ArgumentNullException(nameof(draft));
+            if (service == null)
+            {
+                throw new ArgumentNullException(nameof(service));
+            }
+            if (draft == null)
+            {
+                throw new ArgumentNullException(nameof(draft));
+            }
+
+            Unbind();
+            this.service = service;
+            this.draft = draft;
+            draft.Reset += refreshIfBound;
+            refreshIfBound();
         }
 
-        protected void setDraft(OptionDraft value)
+        public void Unbind()
         {
-            draft = value;
+            if (draft != null)
+            {
+                draft.Reset -= refreshIfBound;
+            }
+            draft = null;
+            service = null;
         }
 
-        protected void setService(OptionService value)
+        // MainMenuOption: Bind 후 활성화
+        // InGameOption: 활성화된 OptionView에 임시본 교체
+        protected void refreshIfBound()
         {
-            service = value;
+            if (isInitialized && draft != null)
+            {
+                refresh();
+            }
         }
 
         protected abstract bool tryGetUIElements(VisualElement root);
 
         protected virtual void initializeUI()
         {
-            refresh();
+            refreshIfBound();
         }
 
         protected virtual void registerUIEvents()

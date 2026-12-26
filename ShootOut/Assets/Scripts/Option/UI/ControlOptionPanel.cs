@@ -11,7 +11,6 @@ namespace ShootOut.Option
     public sealed class ControlOptionPanel : OptionView
     {
         internal const string CONTROL_LIST = "control-list";
-        private const string BINDING_ERROR = "binding-error";
         private const string ENTRY_AWAITING_INPUT = "Controls_AwaitingInput";
         private const string ENTRY_UNASSIGNED = "Controls_Unassigned";
         private const string PATH_KEYBOARD = "<Keyboard>";
@@ -20,14 +19,21 @@ namespace ShootOut.Option
         [SerializeField] private ControlLabelMap labelMap;
 
         private ScrollView controlList;
-        private Label bindingError;
         private RebindingOperation rebind;
-        /*
-        protected override void OnDisable()
+
+        private sealed class BindingButton : Button
         {
-            cancel();
+            private IVisualElementScheduledItem resetColor;
+
+            public void ShowConflict()
+            {
+                style.backgroundColor = Color.red;
+                // 같은 키로 다시 충돌하면 마지막 시도부터 1초를 센다.
+                resetColor ??= schedule.Execute(() => style.backgroundColor = StyleKeyword.Null);
+                resetColor.ExecuteLater(1000);
+            }
         }
-        */
+
         private void OnApplicationFocus(bool hasFocus)
         {
             if (!hasFocus)
@@ -39,26 +45,15 @@ namespace ShootOut.Option
         protected override bool tryGetUIElements(VisualElement root)
         {
             controlList = root?.Q<ScrollView>(CONTROL_LIST);
-            bindingError = root?.Q<Label>(BINDING_ERROR);
-            if (controlList == null || bindingError == null)
+            if (controlList == null)
             {
-                Debug.LogError($"{CONTROL_LIST} 또는 {BINDING_ERROR}가 없습니다.", this);
+                Debug.LogError($"{CONTROL_LIST}가 없습니다.", this);
                 return false;
             }
 
             return true;
         }
-        /*
-        protected override void initializeUI()
-        {
-            base.initializeUI();
-        }
-        // refresh()에서 해당 동작이 실행되기 때문에 필요하지 않음
-        protected override void registerUIEvents()
-        {
-            base.registerUIEvents();
-        }
-        */
+
         protected override void unregisterUIEvents()
         {
             cancel();
@@ -67,9 +62,7 @@ namespace ShootOut.Option
         protected override void clearUIElements()
         {
             controlList?.Clear();
-
             controlList = null;
-            bindingError = null;
         }
 
         protected override void refresh()
@@ -77,7 +70,6 @@ namespace ShootOut.Option
             cancel();
 
             controlList.Clear();
-            bindingError.style.display = DisplayStyle.None;
 
             foreach (ControlBinding binding in GetDraft().controlOption.bindings)
             {
@@ -106,7 +98,7 @@ namespace ShootOut.Option
                 label.SetBinding(nameof(Label.text), localizedLabel);
             }
 
-            Button button = new() { name = $"binding-{binding.id}" };
+            BindingButton button = new() { name = $"binding-{binding.id}" };
             button.style.width = 170;
             button.style.minHeight = 36;
 
@@ -122,7 +114,6 @@ namespace ShootOut.Option
         private void startRebinding(ControlBinding binding, Button button)
         {
             cancel();
-            bindingError.style.display = DisplayStyle.None;
             button.SetBinding(nameof(Button.text), new LocalizedString(OPTION_TABLE, ENTRY_AWAITING_INPUT));
 
             void finish(RebindingOperation operation)
@@ -138,46 +129,46 @@ namespace ShootOut.Option
                 .WithExpectedControlType<KeyControl>()
                 .WithCancelingThrough(KEY_ESCAPE)
                 .WithMatchingEventsBeingSuppressed()
-                .OnApplyBinding((operation, path) =>
-                {
-                    if (!tryAssignKey(binding, path))
-                    {
-                        bindingError.style.display = DisplayStyle.Flex;
-                    }
-                })
+                .OnApplyBinding((operation, path) => assignKey(binding, path))
                 .OnCancel(finish)
                 .OnComplete(finish)
                 .Start();
         }
 
-        private bool tryAssignKey(ControlBinding target, string path)
+        private void assignKey(ControlBinding target, string path)
         {
             if (string.IsNullOrWhiteSpace(path) ||
                 InputSystem.FindControl(path) is not KeyControl key ||
                 key.keyCode == Key.None || key.synthetic)
             {
-                return false;
+                return;
             }
 
+            bool hasConflict = false;
             foreach (ControlBinding other in GetDraft().controlOption.bindings)
             {
                 if (other != target && !string.IsNullOrWhiteSpace(other.path) &&
                     InputControlPath.Matches(other.path, key))
                 {
-                    return false;
+                    controlList.Q<BindingButton>($"binding-{other.id}")?.ShowConflict();
+                    hasConflict = true;
                 }
+            }
+
+            if (hasConflict)
+            {
+                return;
             }
 
             ControlBinding original = Array.Find(OptionDefaults.DefaultControlOption().bindings,
                 binding => binding.id == target.id);
             if (original == null)
             {
-                return false;
+                return;
             }
 
             target.isDefault = string.Equals(path, original.path, StringComparison.OrdinalIgnoreCase);
             target.path = target.isDefault ? original.path : path;
-            return true;
         }
 
         private void cancel()

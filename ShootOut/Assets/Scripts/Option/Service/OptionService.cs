@@ -15,6 +15,7 @@ namespace ShootOut.Option
         private readonly IOptionStore store;
 
         private Option current;
+        private OptionDraft preview;
 
         // 서비스의 상태
         private Task initializationTask;
@@ -78,12 +79,78 @@ namespace ShootOut.Option
                 draft.languageOption, draft.videoOption, draft.audioOption, draft.controlOption);
         }
 
+        public bool TryPreviewLanguage(OptionDraft draft, string localeCode)
+        {
+            if (!canPreview(draft))
+            {
+                return false;
+            }
+
+            LanguageOption next = new(localeCode);
+            LanguageOption previous = preview?.languageOption ?? current.languageOption;
+            if (!tryApplyPreview(applier.Language, next, previous))
+            {
+                return false;
+            }
+
+            draft.languageOption = next;
+            updatePreview(draft);
+            return true;
+        }
+
+        public bool TryPreviewAudio(OptionDraft draft, int musicVolumePercent, int sfxVolumePercent)
+        {
+            if (!canPreview(draft))
+            {
+                return false;
+            }
+
+            AudioOption next = new(musicVolumePercent, sfxVolumePercent);
+            AudioOption previous = preview?.audioOption ?? current.audioOption;
+            if (!tryApplyPreview(applier.Audio, next, previous))
+            {
+                return false;
+            }
+
+            draft.audioOption = next;
+            updatePreview(draft);
+            return true;
+        }
+
+        // 창을 닫을 때는 해당 임시본이 미리 보여 주던 항목만 되돌린다.
+        public void EndPreview(OptionDraft draft)
+        {
+            if (preview == null || preview != draft || !isReady())
+            {
+                return;
+            }
+
+            preview = null;
+            if (!current.audioOption.ValueEquals(draft.audioOption) &&
+                !tryApplyPreview(applier.Audio, current.audioOption))
+            {
+                // 복원에 실패하면 tryApplyPreview에서 전체 복구를 시도한다.
+                return;
+            }
+
+            if (!current.languageOption.ValueEquals(draft.languageOption))
+            {
+                tryApplyPreview(applier.Language, current.languageOption);
+            }
+        }
+
         public void CancelDraft(OptionDraft draft)
         {
             ensureInitialized();
             if (draft == null)
             {
                 throw new ArgumentNullException(nameof(draft));
+            }
+
+            EndPreview(draft);
+            if (!isReady())
+            {
+                return;
             }
 
             // 편집 중 다른 곳에서 적용한 변경까지 반영해 최신 확정본으로 되돌린다.
@@ -162,7 +229,6 @@ namespace ShootOut.Option
 
         public bool TryReapplyCurrent()
         {
-            // 미리보기를 취소할 때 현재 확정본을 다시 적용한다.
             return TryApply(current, out _);
         }
 
@@ -209,7 +275,7 @@ namespace ShootOut.Option
                 if (!result.IsSucceeded())
                 {
                     throw new InvalidOperationException(
-                        $"초기 옵션 적용 실패 (유효성 {result.GetIsValid()}, 실패 항목 {result.GetFailedCategories()})");
+                        $"초기 옵션 적용 실패 (유효성: {result.GetIsValid()}, 실패 항목: {result.GetFailedCategories()})");
                 }
 
                 current = loaded.Copy();
@@ -218,6 +284,49 @@ namespace ShootOut.Option
             {
                 isApplying = false;
             }
+        }
+
+        private bool canPreview(OptionDraft draft)
+        {
+            return isReady() && draft != null && (preview == null || preview == draft);
+        }
+
+        private void updatePreview(OptionDraft draft)
+        {
+            // 한 항목만 확정값으로 되돌려도 다른 항목의 미리보기는 유지한다.
+            bool matchesCurrent = current.languageOption.ValueEquals(draft.languageOption) &&
+                current.audioOption.ValueEquals(draft.audioOption);
+            preview = matchesCurrent ? null : draft;
+        }
+
+        private bool tryApplyPreview<T>(IOptionApplier<T> target, T next, T previous = null)
+            where T : class, IOption
+        {
+            isApplying = true;
+            try
+            {
+                if (target.TryApply(next, out bool changed))
+                {
+                    return true;
+                }
+
+                // 부분 적용은 직전 미리보기로 되돌린다. 확정본 복원 자체가 실패하면 전체 복구를 시도한다.
+                if (previous == null || (changed && !target.TryApply(previous, out _)))
+                {
+                    restoreAfterFailure();
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);
+                restoreAfterFailure();
+            }
+            finally
+            {
+                isApplying = false;
+            }
+
+            return false;
         }
 
         private bool tryApplyOwned(Option candidate, out bool changed)
@@ -236,6 +345,7 @@ namespace ShootOut.Option
                     return false;
                 }
 
+                preview = null;
                 changed = commitIfChanged(candidate);
                 return true;
             }
@@ -285,6 +395,7 @@ namespace ShootOut.Option
 
         private void restoreAfterFailure()
         {
+            preview = null;
             try
             {
                 if (applier.Apply(current).IsSucceeded())

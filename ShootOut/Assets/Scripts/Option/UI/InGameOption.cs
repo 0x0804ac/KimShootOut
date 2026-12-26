@@ -33,52 +33,31 @@ namespace ShootOut.Option
 
         private void OnEnable()
         {
-            root = GetComponent<UIDocument>().rootVisualElement;
-            showOptionPanel = root?.Q(SHOW_OPTION);
-            showButton = showOptionPanel?.Q<Button>(SHOW_BUTTON);
-            contentPanel = root?.Q(CONTENT_PANEL);
-            optionScrollView = contentPanel?.Q<ScrollView>(OPTION_SCROLL_VIEW);
-            if (showButton == null || optionScrollView == null)
+            if (!tryInitializeControls())
             {
-                Debug.LogError($"{SHOW_BUTTON} 또는 {OPTION_SCROLL_VIEW}를 찾을 수 없습니다.", this);
                 return;
             }
 
-            apply = GetComponent<ApplyButton>();
-            cancel = GetComponent<CancelButton>();
-            views = new OptionView[]
-            {
-                GetComponent<LanguageOptionPanel>(),
-                GetComponent<AudioOptionPanel>(),
-                apply,
-                cancel
-            };
-
-            // 창이 닫혀 있을 때 화면 전체를 덮는 컨테이너가 게임 입력을 가로채지 않게 한다.
-            showOptionPanel.pickingMode = PickingMode.Ignore;
-            Hide();
             showButton.SetEnabled(false);
-            showButton.clicked += Show;
-            apply.Executed += onExecuted;
-            cancel.Executed += onExecuted;
+            setWindowVisible(false);
+            registerEvents();
             StartCoroutine(initializeOption());
         }
 
         private void OnDisable()
         {
             StopAllCoroutines();
+
             if (views == null)
             {
                 return;
             }
 
-            showButton.clicked -= Show;
-            apply.Executed -= onExecuted;
-            cancel.Executed -= onExecuted;
+            unregisterEvents();
             Hide();
+            setViewsEnabled(false);
             showButton.SetEnabled(false);
-            views = null;
-            service = null;
+            clearControls();
         }
 
         public void Show()
@@ -88,62 +67,94 @@ namespace ShootOut.Option
                 return;
             }
 
-            // 닫혀 있는 동안 확정된 값까지 포함하여 열 때마다 새 임시본을 공유한다.
-            draft = service.CreateDraft();
-            foreach (OptionView view in views)
-            {
-                view.Bind(service, draft);
-            }
-
-            showOptionPanel.style.display = DisplayStyle.None;
-            contentPanel.style.display = DisplayStyle.Flex;
-            root.pickingMode = PickingMode.Position;
-            // 드롭다운 팝업은 UIDocument 외부에 생성되므로 같은 패널에서 입력을 받는다.
-            panelRoot = root.panel.visualTree;
-            panelRoot.RegisterCallback<PointerDownEvent>(
-                onPointerDown,
-                TrickleDown.TrickleDown);
+            beginEditing();
+            setWindowVisible(true);
             optionScrollView.scrollOffset = Vector2.zero;
-            foreach (OptionView view in views)
-            {
-                view.enabled = true;
-            }
         }
 
         public void Hide()
         {
-            if (views == null)
+            if (draft == null)
             {
                 return;
             }
 
-            panelRoot?.UnregisterCallback<PointerDownEvent>(
-                onPointerDown,
-                TrickleDown.TrickleDown);
-            if (panelRoot?.focusController?.focusedElement is VisualElement focused &&
-                isDropdownContent(focused))
+            closeDropdown();
+            endEditing();
+            setWindowVisible(false);
+        }
+
+        private bool tryInitializeControls()
+        {
+            root = GetComponent<UIDocument>().rootVisualElement;
+            panelRoot = root?.panel?.visualTree;
+            showOptionPanel = root?.Q(SHOW_OPTION);
+            showButton = showOptionPanel?.Q<Button>(SHOW_BUTTON);
+            contentPanel = root?.Q(CONTENT_PANEL);
+            optionScrollView = contentPanel?.Q<ScrollView>(OPTION_SCROLL_VIEW);
+            if (panelRoot == null ||
+                showButton == null ||
+                optionScrollView == null)
             {
-                // 외부에서 Hide()를 호출해도 팝업이 패널에 남지 않게 한다.
-                using NavigationCancelEvent evt = NavigationCancelEvent.GetPooled();
-                evt.target = focused;
-                focused.SendEvent(evt);
-            }
-            panelRoot = null;
-            foreach (OptionView view in views)
-            {
-                view.enabled = false;
+                Debug.LogError("인게임 옵션 UI 요소를 찾을 수 없습니다.", this);
+                return false;
             }
 
-            draft = null;
-            contentPanel.style.display = DisplayStyle.None;
-            showOptionPanel.style.display = DisplayStyle.Flex;
-            root.pickingMode = PickingMode.Ignore;
+            showOptionPanel.pickingMode = PickingMode.Ignore;
+            apply = GetComponent<ApplyButton>();
+            cancel = GetComponent<CancelButton>();
+            views = new OptionView[]
+            {
+                GetComponent<LanguageOptionPanel>(),
+                GetComponent<AudioOptionPanel>(),
+                apply,
+                cancel
+            };
+            return true;
+        }
+
+        private void registerEvents()
+        {
+            showButton.clicked += Show;
+            apply.Executed += onExecuted;
+            cancel.Executed += onExecuted;
+
+            // 드롭다운 팝업은 UIDocument 외부에 생성되므로 패널에서 입력을 받는다.
+            panelRoot.RegisterCallback<PointerDownEvent>(
+                onPointerDown,
+                TrickleDown.TrickleDown);
+        }
+
+        private void unregisterEvents()
+        {
+            showButton.clicked -= Show;
+            apply.Executed -= onExecuted;
+            cancel.Executed -= onExecuted;
+
+            panelRoot.UnregisterCallback<PointerDownEvent>(
+                onPointerDown,
+                TrickleDown.TrickleDown);
+        }
+
+        private void clearControls()
+        {
+            root = null;
+            panelRoot = null;
+            showOptionPanel = null;
+            showButton = null;
+            contentPanel = null;
+            optionScrollView = null;
+            apply = null;
+            cancel = null;
+            views = null;
+            service = null;
         }
 
         private IEnumerator initializeOption()
         {
             OptionManager manager = OptionManager.GetInstance();
             Task initialization = manager.InitializeAsync();
+
             while (!initialization.IsCompleted)
             {
                 yield return null;
@@ -152,14 +163,67 @@ namespace ShootOut.Option
             if (initialization.IsCompletedSuccessfully)
             {
                 service = manager.GetService();
+                setViewsEnabled(true);
                 showButton.SetEnabled(true);
+            }
+        }
+
+        private void setViewsEnabled(bool value)
+        {
+            foreach (OptionView view in views)
+            {
+                view.enabled = value;
+            }
+        }
+
+        private void beginEditing()
+        {
+            // 옵션 창을 열 때마다 새 임시본을 공유한다.
+            draft = service.CreateDraft();
+
+            foreach (OptionView view in views)
+            {
+                view.Bind(service, draft);
+            }
+        }
+
+        private void endEditing()
+        {
+            service.EndPreview(draft);
+
+            foreach (OptionView view in views)
+            {
+                view.Unbind();
+            }
+
+            // 옵션 창을 닫을 때 임시본을 폐기한다.
+            draft = null;
+        }
+
+        private void setWindowVisible(bool visible)
+        {
+            showOptionPanel.style.display = visible ? DisplayStyle.None : DisplayStyle.Flex;
+            contentPanel.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+
+            // 창이 닫혀 있을 때 전체 화면 컨테이너가 게임 입력을 가로채지 않게 한다.
+            root.pickingMode = visible ? PickingMode.Position : PickingMode.Ignore;
+        }
+
+        private void closeDropdown()
+        {
+            if (panelRoot.focusController?.focusedElement is VisualElement focused &&
+                isDropdownContent(focused))
+            {
+                using NavigationCancelEvent evt = NavigationCancelEvent.GetPooled();
+                evt.target = focused;
+                focused.SendEvent(evt);
             }
         }
 
         private void onExecuted()
         {
             // 적용에 실패해 편집 중인 값이 남아 있으면 창을 유지한다.
-            if (service.IsInitialized() && !service.HasChanges(draft))
+            if (draft != null && service.IsInitialized() && !service.HasChanges(draft))
             {
                 Hide();
             }
@@ -167,12 +231,13 @@ namespace ShootOut.Option
 
         private void onPointerDown(PointerDownEvent evt)
         {
-            if (contentPanel.worldBound.Contains(evt.position) ||
+            if (draft == null || contentPanel.worldBound.Contains(evt.position) ||
                 evt.target is VisualElement target && isDropdownContent(target))
             {
                 return;
             }
 
+            // 옵션 영역 바깥을 클릭하여 적용하지 않고 옵션 창을 닫는다.
             Hide();
         }
 

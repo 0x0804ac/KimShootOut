@@ -11,37 +11,10 @@ namespace ShootOut.Option
         internal event Action Executed;
 
         protected abstract string GetButtonName();
-        /*
-        protected override void OnEnable()
-        {
-            button = GetComponent<UIDocument>().rootVisualElement.Q<Button>(GetButtonName());
-            if (button == null)
-            {
-                Debug.LogError($"옵션 버튼을 찾을 수 없습니다. {GetButtonName()}", this);
-                return;
-            }
 
-            button.SetEnabled(false);
-            button.clicked += onClicked;
-        }
-
-        protected override void OnDisable()
-        {
-            base.OnDisable();
-            if (button != null)
-            {
-                button.clicked -= onClicked;
-                button.SetEnabled(false);
-                button = null;
-            }
-        }
-        */
         protected void LateUpdate()
         {
-            if (button != null && GetService() != null)
-            {
-                refresh();
-            }
+            refreshIfBound();
         }
 
         protected override bool tryGetUIElements(VisualElement root)
@@ -55,11 +28,6 @@ namespace ShootOut.Option
             }
 
             return true;
-        }
-
-        protected override void initializeUI()
-        {
-            base.initializeUI();
         }
 
         protected override void registerUIEvents()
@@ -90,14 +58,14 @@ namespace ShootOut.Option
 
         private bool canExecute()
         {
-            return GetService().IsInitialized() &&
-                !GetService().IsApplying() &&
-                GetService().HasChanges(GetDraft());
+            OptionService service = GetService();
+            return service != null && service.IsInitialized() &&
+                !service.IsApplying() && service.HasChanges(GetDraft());
         }
 
         private void onClicked()
         {
-            if (GetService() != null && canExecute())
+            if (canExecute())
             {
                 execute(GetService(), GetDraft());
                 Executed?.Invoke();

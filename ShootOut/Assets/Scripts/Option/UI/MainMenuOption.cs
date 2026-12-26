@@ -29,7 +29,11 @@ namespace ShootOut.Option
 
         private void OnEnable()
         {
-            initializeControls();
+            if (!tryInitializeControls())
+            {
+                return;
+            }
+
             menuButton.clicked += returnToMenu;
             StartCoroutine(initializeOption());
         }
@@ -43,6 +47,7 @@ namespace ShootOut.Option
 
             // 초기화 중일 경우 중단
             StopAllCoroutines();
+            service?.EndPreview(draft);
 
             if (views != null)
             {
@@ -64,18 +69,31 @@ namespace ShootOut.Option
 
         public void Show()
         {
-            OptionService service = OptionManager.GetInstance().GetService();
-            if (service.IsInitialized())
+            if (views == null || draft != null)
             {
-                OptionDraft draft = service.CreateDraft();
-                foreach (OptionView view in views)
-                {
-                    view.Bind(service, draft);
-                }
+                return;
+            }
+
+            service = OptionManager.GetInstance().GetService();
+            if (!service.IsInitialized())
+            {
+                return;
+            }
+
+            draft = service.CreateDraft();
+            // 모든 OptionView에 같은 임시본을 연결한다.
+            foreach (OptionView view in views)
+            {
+                view.Bind(service, draft);
+            }
+            // 모든 OptionView의 임시본 연결 이후에 활성화한다.
+            foreach (OptionView view in views)
+            {
+                view.enabled = true;
             }
         }
 
-        private void initializeControls()
+        private bool tryInitializeControls()
         {
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
 
@@ -85,14 +103,15 @@ namespace ShootOut.Option
             menuButton = topPanel?.Q<Button>(className: MENU_BUTTON_CLASS);
 
             ScrollView optionScrollView = optionPanel?.Q<ScrollView>();
-            ScrollView controlList = optionScrollView?.Q<ScrollView>(ControlOptionPanel.CONTROL_LIST);
+            ScrollView controlList = optionScrollView?.Q<ScrollView>(
+                ControlOptionPanel.CONTROL_LIST);
 
             if (menuButton == null ||
                 optionScrollView == null ||
                 controlList == null)
             {
                 Debug.LogError("메인 메뉴 옵션 UI 요소를 찾을 수 없습니다.", this);
-                return;
+                return false;
             }
 
             // menuButton.SetEnabled(true);
@@ -104,6 +123,8 @@ namespace ShootOut.Option
                 ScrollView.NestedInteractionKind.ForwardScrolling;
 
             views = GetComponents<OptionView>();
+
+            return true;
         }
 
         private IEnumerator initializeOption()
@@ -117,23 +138,9 @@ namespace ShootOut.Option
                 yield return null;
             }
 
-            // 초기화 실패 또는 취소
-            if (!initialization.IsCompletedSuccessfully)
+            if (initialization.IsCompletedSuccessfully)
             {
-                yield break;
-            }
-
-            service = manager.GetService();
-            draft = service.CreateDraft();
-
-            foreach (OptionView view in views)
-            {
-                view.Bind(service, draft);
-            }
-            // OptionView의 모든 Bind()가 끝난 이후에 활성화(OnEnable() 호출됨)
-            foreach (OptionView view in views)
-            {
-                view.enabled = true;
+                Show();
             }
         }
 

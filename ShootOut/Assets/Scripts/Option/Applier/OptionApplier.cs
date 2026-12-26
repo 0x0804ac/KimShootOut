@@ -13,6 +13,10 @@ namespace ShootOut.Option
         private readonly AudioOptionApplier audioOptionApplier;
         private readonly ControlOptionApplier controlOptionApplier;
 
+        // 미리보기에서는 해당 항목의 검증과 적용만 실행한다.
+        internal IOptionApplier<LanguageOption> Language => languageOptionApplier;
+        internal IOptionApplier<AudioOption> Audio => audioOptionApplier;
+
         public OptionApplier(
             OptionValidator validator,
             LanguageOptionApplier languageOptionApplier,

@@ -49,6 +49,11 @@ namespace ShootOut.Option
         public string path;
         public bool isDefault;
 
+        internal ControlBinding()
+        {
+            //
+        }
+
         public ControlBinding(string id, string action, string path, bool isDefault)
         {
             this.id = id;

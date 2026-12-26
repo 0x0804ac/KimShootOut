@@ -34,6 +34,15 @@ namespace ShootOut.Option
                 return false;
             }
 
+            // 바로 취소하거나 연달아 선택해도 로딩 중인 언어표가 먼저 해제되지 않게 한다.
+#if !UNITY_WEBGL || UNITY_EDITOR
+            var loading = LocalizationSettings.InitializationOperation;
+            if (!loading.IsDone)
+            {
+                loading.WaitForCompletion();
+            }
+#endif
+
             LocalizationSettings.SelectedLocale = target;
             return true;
         }

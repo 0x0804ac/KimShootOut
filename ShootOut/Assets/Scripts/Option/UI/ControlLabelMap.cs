@@ -51,6 +51,7 @@ namespace ShootOut.Option
                 }
             }
 
+            Debug.LogWarning($"{action} 검색 결과가 없습니다. 번역 테이블과 {nameof(entries)}을 확인하세요.", this);
             return false;
         }
     }

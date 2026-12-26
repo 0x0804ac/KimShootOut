@@ -84,11 +84,12 @@ namespace ShootOut.Option
                 try
                 {
                     loaded = readOption(File.ReadAllText(filePath));
+                    Debug.Log($"옵션 파일 {filePath}을 성공적으로 불러왔습니다.");
                     return true;
                 }
                 catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
                 {
-                    // 최초 실행 시에는 파일이 없다.
+                    Debug.Log($"옵션 파일 {filePath}이 없습니다.");
                     return false;
                 }
                 catch (UnauthorizedAccessException ex)
@@ -152,10 +153,12 @@ namespace ShootOut.Option
             if (File.Exists(filePath))
             {
                 File.Replace(tempPath, filePath, null);
+                Debug.Log($"기존 옵션 파일 {filePath}에 저장했습니다.");
             }
             else
             {
                 File.Move(tempPath, filePath);
+                Debug.Log($"새 옵션 파일 {filePath}을 저장했습니다.");
             }
         }
 
